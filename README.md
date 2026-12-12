@@ -1,89 +1,134 @@
-# 云音 · 卡带录音机音乐播放器
+# Beachhead Defense
 
-一款复古卡带机风格的本地音乐播放器，打开网页即可使用，无需安装、无需后端。导入电脑里的歌曲后，它会自动联网搜索并逐行同步显示歌词；也可以直接搜索在线免费曲库试听。
+A playable "beach landing defense" game in the spirit of the classic *Beach Head* / 抢滩登陆 games. You man a fixed shore cannon at the bottom of the screen and hold the beach against landing craft, paratroopers, and enemy infantry.
 
-整个播放器就是一个 `index.html`，没有构建步骤、没有第三方依赖。
+Everything ships in a **single, self-contained `index.html`** — HTML5 Canvas 2D, vanilla JavaScript, no build step, no external libraries, fonts, images, or network requests.
 
-## 它解决什么问题
+## Run it
 
-本地音乐播放器最麻烦的往往是歌词：歌是老歌、文件是下载来的，歌名和歌词对不上。云音的做法是——先找本地，再查缓存，最后联网，三层兜底，尽量让你一播放就有词可看。
+Just open the file:
 
-## 主要功能
+```
+open index.html        # macOS
+xdg-open index.html    # Linux
+start index.html       # Windows
+```
 
-**本地播放**
-- 点击「打开本地歌曲」批量导入，或直接把文件 / 整个文件夹拖进页面
-- 支持一次性导入文件夹（电脑端 Chrome / Edge），并自动读取子目录
-- 解析 ID3 标签，自动识别歌名、歌手、专辑和内嵌封面
-- 播放列表可随时展开、切歌、删除、清空
-
-**歌词**
-- 优先读取歌曲同目录下的同名 `.lrc` 文件，自动配对，不联网
-- 其次读取音频文件内嵌的歌词（ID3 `USLT` 帧）
-- 再次查询本地缓存（按「歌手 + 歌名」保存，命中就不再请求网络）
-- 最后联网搜索 [LRCLIB](https://lrclib.net) 曲库，优先选择带时间轴的同步歌词
-- 歌词在卡带屏幕中逐行滚动，显示上一行、当前行、下一行
-- 搜索失败或匹配不准时，可点「重新搜索」再试
-
-**在线曲库**
-- 「在线歌曲」支持三种添加方式：
-  - 免费曲库搜索：同时查询 Internet Archive 的公版 / 自由许可音频与 iTunes 官方试听（30 秒）
-  - 粘贴音频直链（`.mp3` 等）
-  - 粘贴 `.lrc` 歌词链接，与歌曲关联
-- 百度网盘无法被浏览器直接读取，可在电脑上把歌曲同步到本地文件夹后整体导入，同名 `.lrc` 会一并配对
-
-**播放体验**
-- 磁带转轮随播放旋转、VU 电平表随音量跳动，进度即「磁带位置」
-- 上一首 / 下一首 / 重播，列表循环、单曲循环、随机播放
-- 拖动进度条定位，显示已播与总时长
-- 支持系统媒体控制：锁屏、通知栏、耳机按键，显示封面与进度
-- 响应式布局，手机与桌面均可使用
-
-## 快速开始
-
-直接用浏览器打开 `index.html` 即可。
-
-如果浏览器限制了本地文件的部分能力，起一个静态服务更稳妥：
+Or, if your browser restricts local files, serve the folder:
 
 ```bash
 python3 -m http.server 8000
-# 然后访问 http://localhost:8000
+# then visit http://localhost:8000
 ```
 
-歌词搜索与在线曲库需要联网，离线时本地歌曲和本地歌词仍可正常使用。
+On a phone, open the file in a mobile browser (or the same local server). Touch controls are enabled automatically.
 
-## 支持的格式
+## Controls
 
-- 音频：MP3、FLAC、M4A、WAV、OGG、AAC 等浏览器可解码的格式
-- 歌词：`.lrc`（标准时间轴格式）、音频内嵌歌词
-
-## 快捷键
-
-| 按键 | 作用 |
+| Input | Action |
 | --- | --- |
-| `Space` | 播放 / 暂停 |
-| `←` / `→` | 后退 / 前进 5 秒 |
-| `Esc` | 关闭播放列表抽屉 |
+| Mouse / drag | Aim the cannon |
+| Left click / **Space** (hold) | Fire |
+| **R** | Reload |
+| **P** / **Esc** | Pause / resume |
+| **M** | Mute / unmute synthesized sound |
+| **Enter** | Start / restart (on menus) |
 
-## 技术说明
+On touch screens: **drag to aim, hold to fire**. The reticle also shows reload progress.
 
-- 纯原生 HTML / CSS / JavaScript，单文件实现
-- 本地文件通过 `File API` + `URL.createObjectURL` 读取，不上传到任何服务器
-- ID3v2 标签与内嵌歌词由页面内自行解析，不依赖第三方库
-- 歌词来源：LRCLIB 开放 API；歌词缓存存放在浏览器 `localStorage`，最多保留 80 条
-- 在线音频来源：Internet Archive、iTunes Search API
+## Gameplay
 
-## 隐私与限制
+- **Boats** spawn at the horizon and sail toward the beach. Sink them for score and to prevent the troops they carry from landing. Boats that reach the shoreline unload their infantry before slipping away.
+- **Planes** cross the sky and drop **paratroopers**. Shoot paratroopers in the air for extra value, or intercept them after they land.
+- **Infantry** (from boats or parachutes) advances across the sand. When they get within range of your emplacement they open fire and chip away at your hull.
+- **Waves** get larger, faster, and tougher. Clear every hostile to finish the wave: you get a score bonus, repairs, and a reserve-ammo resupply, followed by a short intermission.
+- **Cannon**: 12-round magazine with a finite reserve. Reload manually with `R`; it auto-reloads when the magazine runs dry. Shells explode on impact and damage everything in the blast radius, so splash shots can clear groups.
+- **Health**: the turret has 100 hull points. Lose it all and the run ends; press **Enter** or click **REDEPLOY** to start over. Best score is stored in `localStorage`.
+- **Juice**: muzzle flash, recoil, shell tracers, water/land explosions, debris, smoke, floating score text, screen shake, damage vignette, and a full WebAudio-synthesized sound set (no audio files).
 
-- 歌曲文件始终留在本机，播放器只读取、不上传
-- 联网请求只发生在歌词搜索与在线曲库检索时
-- 部分网站存在跨域限制，网络音频直链不保证都能播放
-- 手机浏览器不支持选择文件夹，请先把歌曲保存到手机再用「打开本地歌曲」
-- 本地歌曲以临时链接方式载入，刷新页面后播放列表需要重新导入
+## HUD
 
-## 项目结构
+- **HULL INTEGRITY** — health bar and numeric value (turns red and pulses when low).
+- **WAVE** — current wave, with **SCORE** underneath.
+- **CANNON** — rounds in the magazine / reserve rounds, reload progress, and reload prompt.
+- **SFX / PAUSE** — quick toggles in the bottom-right.
+
+## Tunable parameters
+
+Open `index.html` and find the `CONFIG` object near the top of the script (search for `const CONFIG`). Everything below is a one-line edit.
+
+| Group | Key | Default | Effect |
+| --- | --- | --- | --- |
+| `player` | `maxHealth` | `100` | Turret hull points |
+| | `healPerWave` | `10` | Repairs awarded on wave clear |
+| `weapon` | `magSize` | `12` | Rounds per magazine |
+| | `startReserve` / `maxReserve` | `72` / `168` | Starting and maximum reserve ammo |
+| | `reservePerWave` | `24` | Reserve ammo awarded per wave |
+| | `fireCooldown` | `0.20` | Seconds between shots |
+| | `reloadTime` | `1.15` | Reload duration in seconds |
+| | `shellSpeed` | `1700` | Projectile speed (px/s) |
+| | `splashRadius` | `54` | Explosion radius (px) |
+| | `damageCenter` / `damageEdge` | `2` / `1` | Blast damage at the core / rim |
+| `boat` | `hp`, `speed`, `radius` | `4`, `60`, `34` | Boat durability, approach speed, hitbox |
+| | `troopsBase` / `troopsMax` | `3` / `7` | Infantry carried (scales with wave) |
+| | `deployInterval` | `0.55` | Seconds between troops on beaching |
+| | `score` | `60` | Points per boat destroyed |
+| `plane` | `hp`, `speed`, `radius` | `3`, `150`, `26` | Plane durability, fly-by speed, hitbox |
+| | `dropsBase` / `dropsMax` | `2` / `5` | Paratroopers dropped per pass |
+| | `dropInterval` | `0.95` | Seconds between drops |
+| | `score` | `120` | Points per plane destroyed |
+| `para` | `hp`, `radius`, `fallSpeed` | `2`, `14`, `92` | Paratrooper durability, hitbox, descent speed |
+| | `score` | `35` | Points for an air kill |
+| `soldier` | `hp`, `speed`, `radius` | `2`, `34`, `13` | Infantry durability, walk speed, hitbox |
+| | `range` | `86` | Distance at which they stop and shoot |
+| | `attackInterval`, `damage` | `1.6`, `4` | Fire rate and hull damage |
+| | `score` | `20` | Points per infantryman |
+| `waves` | `intermission` | `3.2` | Seconds between waves |
+| | `bonusBase` | `80` | Wave bonus = `bonusBase × wave` |
+| | `boatsBase` / `boatsPerWave` | `2` / `1` | Boats per wave (2 + wave) |
+| | `planeFromWave`, `planesBase`, `planesEvery` | `2`, `1`, `3` | When and how often planes appear |
+| | `boatIntervalBase` / `Decay` / `Min` | `2.6` / `0.14` / `0.9` | Boat spawn cadence |
+| | `planeIntervalBase` / `Decay` / `Min` | `6.5` / `0.35` / `2.6` | Plane spawn cadence |
+| | `speedPerWave` / `hpPerWave` | `0.06` / `0.10` | Per-wave speed and durability scaling |
+| `layout` | `horizonRatio`, `shoreRatio` | `0.15`, `0.60` | Sky/sea/sand split |
+| `limits` | `maxParticles`, `maxEnemies` | `650`, `55` | Performance guards |
+
+Other useful knobs: `CONFIG.layout.turretLiftRatio` (how high the emplacement sits), `CONFIG.weapon.shake` (explosion screen shake), and the `view.turret.scale` calculation in `resize()`.
+
+## Architecture
+
+The file is organized as small, clearly separated modules inside one `<script>`:
+
+| Module | Responsibility |
+| --- | --- |
+| `CONFIG` | All gameplay/layout tuning constants |
+| Utils | `clamp`, `rand`, `lerp`, segment–circle collision |
+| `view` + `resize()` | Canvas sizing, DPR handling, responsive layout, cached gradients |
+| `Input` | Pointer/mouse and keyboard state, touch support |
+| `Sfx` | WebAudio synthesis (oscillators + generated noise buffer) |
+| `game` | Global run state (health, ammo, score, wave, entity arrays) |
+| FX helpers | Particles, explosions, muzzle flash, tracers, floating score text |
+| Entities | `Boat`, `Plane`, `Paratrooper`, `Soldier`, `Shell` classes |
+| Spawner | `computeWave`, `startWave`, `updateSpawner`, wave-clear logic |
+| Combat | Firing, reloading, blast resolution, kill scoring, player damage |
+| `render()` | Background, depth-sorted entities, effects, turret, reticle, vignette |
+| UI | Start/pause/game-over overlays, HUD sync, banner messages |
+| Loop | `requestAnimationFrame` with clamped delta time |
+
+Game states: `menu → playing → paused / gameover`, with `wave` and `intermission` phases inside `playing`.
+
+## Notes
+
+- Rendering targets `devicePixelRatio` capped at 2; the canvas fills the viewport and adapts to resize/orientation changes.
+- Audio starts on the first user gesture (browser autoplay policy) and is fully synthesized at runtime.
+- The game pauses automatically when the tab becomes hidden.
+- Best score is the only persisted data (a single `localStorage` key).
+- Verified in headless Chromium: start → fire → hit/kill → reload → wave clear → next wave → pause/resume → game over → restart → mobile tap input, with no console/page errors.
+
+## Files
 
 ```
 .
-├── index.html   # 播放器全部代码（界面 + 样式 + 逻辑）
-└── README.md    # 本文件
+├── index.html   # the entire game (markup + CSS + JS)
+└── README.md    # this file
 ```

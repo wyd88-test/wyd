@@ -1,1485 +1,2775 @@
 <!DOCTYPE html>
-<html data-page-node-id="NI7QWAgeoSUAkjkzWdh3po" lang="zh-CN">
-<head data-page-node-id="5iqasZ5QVJJTrcc8Paiejh">
-<script data-page-node-id="Iwmi2MKI1YZzwuf6eonitM" src="/page/page_comm/inject.js"></script>
-<meta data-page-node-id="hieERarXTJv7WnfoBUKQQc" charset="UTF-8">
-<meta data-page-node-id="8FbqdeadMeh7tSUOknnsfe" content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport">
-<meta data-page-node-id="Qc8bnoC4TYvHBBgHXrVydr" content="yes" name="apple-mobile-web-app-capable">
-<meta data-page-node-id="cafw2akTlH1RaTaH0Njs5t" content="black-translucent" name="apple-mobile-web-app-status-bar-style">
-<meta data-page-node-id="hXoFDnfLLkNANX4z7NKogi" content="#12141c" name="theme-color">
-<meta data-page-node-id="r4baJie4QZ3wi41PXpb9Iy" content="复古卡带机风格的音乐播放器：导入本地歌曲、同名歌词自动配对、在线免费曲库搜索、逐行同步歌词。" name="description">
-<meta data-page-node-id="iHxV1RuR8U7WBxCZ8V1d3A" content="云音卡带机 · 复古音乐播放器" property="og:title">
-<meta data-page-node-id="7ztdlCzfffhlwvKrpBaPxe" content="复古卡带机风格的音乐播放器，导入本地歌曲即可播放，歌词本地优先、逐行同步。" property="og:description">
-<meta data-page-node-id="ptSEmnDttKbbqgiRL2sl01" content="website" property="og:type">
-<title data-page-node-id="RYKs6dvisw2xCgar7d3U1J" data-pnid-children="oYbqOpYmGVN5R162CbgYaj">云音 · 卡带录音机音乐播放器</title>
-<style data-page-node-id="xJsfHPaseovX0obRATJss5" data-pnid-children="DwMvH2IlaPc39jBNrtdJ7y">
-:root{
-  --bg:#12141c; --bg2:#1a1d29; --card:#1e2230; --card2:#262b3b;
-  --text:#e8eaf2; --sub:#8a91a8; --accent:#6c8cff; --accent2:#9b7bff;
-  --green:#4cd48b; --red:#ff6b81; --amber:#ffc94d; --border:#2c3245;
-  --box:#2a2e3d; --box2:#33384a; --screen:#0d1a12;
-  /* 转轮一圈耗时：3 秒（≈20 rpm，接近真实卡带的慢速走带） */
-  --reel-turn:3s;
-}
-*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",Roboto,sans-serif;
-  background:linear-gradient(160deg,#12141c 0%,#171a26 100%);color:var(--text);
-  height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
-button{font-family:inherit;border:none;background:none;color:inherit;cursor:pointer}
-input{font-family:inherit}
-::-webkit-scrollbar{width:6px;height:6px}
-::-webkit-scrollbar-thumb{background:#39415a;border-radius:3px}
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#06121a">
+<meta name="color-scheme" content="dark">
+<title>Beachhead Defense — Last Stand on the Sands</title>
+<style>
+  :root{
+    --amber:#ffb347;
+    --amber-hi:#ffd08a;
+    --sand:#f3e6cf;
+    --red:#ff5a4a;
+    --green:#9ad36a;
+    --ink:#06121a;
+    --panel:rgba(7,19,27,.72);
+    --line:rgba(255,190,110,.28);
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    height:100%;
+    margin:0;
+    overflow:hidden;
+    background:#06121a;
+  }
+  body{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+    color:var(--sand);
+    -webkit-user-select:none;
+    user-select:none;
+    -webkit-tap-highlight-color:transparent;
+  }
+  #game{
+    position:fixed;
+    inset:0;
+    display:block;
+    width:100%;
+    height:100%;
+    background:#07131c;
+    touch-action:none;
+    cursor:none;
+  }
+  /* subtle CRT scanlines, above canvas but below UI */
+  body::after{
+    content:"";
+    position:fixed;
+    inset:0;
+    z-index:3;
+    pointer-events:none;
+    background:repeating-linear-gradient(to bottom,rgba(0,0,0,.22) 0 1px,transparent 1px 3px);
+    opacity:.14;
+  }
+  .hidden{display:none !important;}
 
-/* ---------- 顶栏 ---------- */
-header{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border);flex-shrink:0}
-.logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:17px;white-space:nowrap}
-.logo .icon{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--accent2));
-  display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
-.spacer{flex:1;min-width:8px}
-.hbtn{padding:8px 14px;border-radius:9px;background:var(--card);font-size:13px;color:var(--text);
-  border:1px solid var(--border);display:flex;align-items:center;gap:6px;transition:.15s;white-space:nowrap}
-.hbtn:hover{background:var(--card2);border-color:var(--accent)}
-.hbtn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:#fff}
+  /* ---------------- HUD ---------------- */
+  .hud{
+    position:fixed;
+    inset:0;
+    z-index:4;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
+    pointer-events:none;
+  }
+  .hud-top{
+    display:grid;
+    grid-template-columns:minmax(118px,1fr) auto minmax(118px,1fr);
+    gap:8px;
+    align-items:start;
+  }
+  .panel{
+    background:linear-gradient(180deg,rgba(7,19,27,.88),rgba(7,19,27,.62));
+    border:1px solid var(--line);
+    border-radius:3px;
+    padding:7px 10px 8px;
+    box-shadow:0 6px 20px rgba(0,0,0,.35);
+  }
+  .label{
+    font-size:9px;
+    letter-spacing:.24em;
+    color:var(--amber);
+    opacity:.85;
+    margin-bottom:5px;
+  }
+  .bar{
+    height:9px;
+    background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.12);
+    border-radius:2px;
+    overflow:hidden;
+  }
+  .bar-fill{
+    height:100%;
+    width:100%;
+    background:linear-gradient(90deg,#7ac36a,#c8d95e);
+    transition:width .16s ease-out, background .3s;
+  }
+  .panel.low .bar-fill{background:linear-gradient(90deg,#ff7a4a,#ff4a4a);animation:lowPulse .8s infinite;}
+  @keyframes lowPulse{0%,100%{opacity:1}50%{opacity:.55}}
+  .health-row{display:flex;align-items:center;gap:8px;}
+  .health-row .bar{flex:1;}
+  .health-num{
+    font-size:16px;
+    font-weight:700;
+    color:#f6eeda;
+    min-width:30px;
+    text-align:right;
+    text-shadow:0 0 10px rgba(255,200,120,.25);
+  }
+  .wave-panel{
+    text-align:center;
+    align-self:start;
+    padding:0 12px;
+    text-shadow:0 2px 14px rgba(0,0,0,.5);
+  }
+  .wave-label{
+    font-size:9px;
+    letter-spacing:.3em;
+    color:var(--amber);
+    opacity:.85;
+  }
+  .wave-num{
+    font-size:clamp(24px,5vw,34px);
+    font-weight:800;
+    line-height:1;
+    color:#ffd9a0;
+    text-shadow:0 0 22px rgba(255,150,60,.45);
+  }
+  .score-line{
+    margin-top:3px;
+    font-size:11px;
+    letter-spacing:.12em;
+    color:#d7e7dd;
+    opacity:.92;
+  }
+  .score-line b{color:#fff;font-weight:700;}
+  .ammo-panel{justify-self:end;text-align:right;min-width:126px;}
+  .ammo-line{
+    display:flex;
+    align-items:baseline;
+    justify-content:flex-end;
+    gap:4px;
+    line-height:1;
+    font-weight:800;
+  }
+  .ammo-mag{font-size:22px;color:#fff2d8;}
+  .ammo-mag.empty{color:var(--red);}
+  .ammo-slash{color:rgba(255,255,255,.35);font-size:14px;}
+  .ammo-res{font-size:14px;color:#cfd9cf;opacity:.8;}
+  .reload-bar{
+    position:relative;
+    height:3px;
+    margin-top:6px;
+    background:rgba(255,255,255,.08);
+    border-radius:2px;
+    overflow:hidden;
+    opacity:0;
+    transition:opacity .2s;
+  }
+  .reload-bar.active{opacity:1;}
+  .reload-fill{
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg,var(--amber),#fff0c8);
+  }
+  .ammo-hint{
+    margin-top:4px;
+    font-size:8px;
+    letter-spacing:.16em;
+    color:rgba(255,220,170,.55);
+    min-height:10px;
+  }
 
-/* ---------- 主体 ---------- */
-main{flex:1;display:flex;overflow:hidden}
-.pane{display:flex;flex-direction:column;overflow:hidden}
-/* 播放列表：右侧抽屉弹层 */
-#listPane{position:fixed;top:0;right:0;bottom:0;width:min(360px,88vw);z-index:80;
-  background:var(--bg2);border-left:1px solid var(--border);
-  box-shadow:-14px 0 40px rgba(0,0,0,.55);
-  transform:translateX(105%);transition:transform .28s cubic-bezier(.4,0,.2,1)}
-#listPane.open{transform:none}
-.list-mask{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:70;
-  opacity:0;pointer-events:none;transition:opacity .28s}
-.list-mask.show{opacity:1;pointer-events:auto}
-.list-close{color:var(--sub)}
-.list-close:hover{color:var(--text);border-color:var(--red)}
-#recPane{flex:1;min-width:0}
-.pane-head{padding:12px 16px 8px;font-size:13px;color:var(--sub);display:flex;align-items:center;gap:8px;
-  flex-shrink:0;white-space:nowrap;overflow:hidden}
-.pane-head .tools{margin-left:auto;display:flex;gap:6px}
-.mini{padding:4px 10px;border-radius:7px;background:var(--card);border:1px solid var(--border);font-size:12px;color:var(--sub)}
-.mini:hover{color:var(--text);border-color:var(--accent)}
-#listToggle{cursor:pointer;user-select:none;border-radius:8px}
-#listToggle:hover{color:var(--text)}
-#listArrow{display:inline-block;font-size:12px;color:var(--accent)}
-#listArrow.closed{color:var(--sub)}
+  .hintbar{
+    position:absolute;
+    left:calc(14px + env(safe-area-inset-left));
+    bottom:calc(12px + env(safe-area-inset-bottom));
+    font-size:9px;
+    letter-spacing:.14em;
+    color:rgba(245,232,205,.42);
+    text-shadow:0 1px 2px rgba(0,0,0,.6);
+    pointer-events:none;
+  }
+  .sys{
+    position:absolute;
+    right:calc(12px + env(safe-area-inset-right));
+    bottom:calc(10px + env(safe-area-inset-bottom));
+    display:flex;
+    gap:7px;
+    pointer-events:auto;
+  }
+  .sys button{
+    font:inherit;
+    font-size:10px;
+    letter-spacing:.12em;
+    color:#ffd9a2;
+    background:rgba(7,19,27,.78);
+    border:1px solid var(--line);
+    border-radius:3px;
+    padding:7px 10px;
+    cursor:pointer;
+    touch-action:manipulation;
+  }
+  .sys button:hover{background:rgba(20,38,48,.9);}
+  .sys button:active{transform:translateY(1px);}
 
-/* 歌曲列表 */
-#songList{flex:1;overflow-y:auto;padding:4px 10px 10px}
-.song{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:11px;cursor:pointer;transition:.15s}
-.song:hover{background:var(--card)}
-.song.active{background:linear-gradient(90deg,rgba(108,140,255,.18),rgba(155,123,255,.10))}
-.song .cov{width:42px;height:42px;border-radius:9px;flex-shrink:0;background:var(--card2);
-  display:flex;align-items:center;justify-content:center;font-size:18px;overflow:hidden;color:var(--sub)}
-.song .cov img{width:100%;height:100%;object-fit:cover}
-.song .meta{flex:1;min-width:0}
-.song .t{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.song.active .t{color:var(--accent)}
-.song .a{font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
-.song .tag{font-size:10px;padding:2px 7px;border-radius:99px;background:var(--card2);color:var(--sub);flex-shrink:0}
-.song .del{opacity:0;color:var(--sub);font-size:14px;padding:4px;transition:.15s}
-.song:hover .del{opacity:1}
-.song .del:hover{color:var(--red)}
-.empty{padding:50px 20px;text-align:center;color:var(--sub);font-size:13px;line-height:2}
-.empty .big{font-size:42px;opacity:.5}
+  /* ---------------- Banner ---------------- */
+  #banner{
+    position:fixed;
+    left:50%;
+    top:23%;
+    transform:translate(-50%,10px);
+    z-index:6;
+    text-align:center;
+    pointer-events:none;
+    opacity:0;
+    transition:opacity .28s ease, transform .28s ease;
+    width:min(90vw,640px);
+  }
+  #banner.show{opacity:1;transform:translate(-50%,0);}
+  .banner-title{
+    font-size:clamp(22px,4.2vw,36px);
+    font-weight:900;
+    letter-spacing:.22em;
+    color:#ffe4b0;
+    text-shadow:0 0 26px rgba(255,140,50,.55),0 3px 0 rgba(60,25,0,.35);
+  }
+  .banner-sub{
+    margin-top:6px;
+    font-size:10px;
+    letter-spacing:.32em;
+    color:rgba(255,225,180,.8);
+    text-shadow:0 1px 3px rgba(0,0,0,.7);
+  }
 
-/* ---------- 卡带录音机 ---------- */
-.rec-wrap{flex:1;min-height:0;display:flex;align-items:stretch;padding:8px 20px 12px;overflow-y:auto}
-.boombox{width:100%;max-width:640px;flex-shrink:0;margin:0 auto;height:100%;
-  display:flex;flex-direction:column;
-  background:linear-gradient(175deg,var(--box2),var(--box));
-  border-radius:22px;padding:18px 20px 16px;border:1px solid #3d4358;overflow:hidden;
-  box-shadow:0 20px 50px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.08);user-select:none}
-.bb-top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
-.bb-brand{font-size:12px;font-weight:800;letter-spacing:3px;color:#9aa3bf}
-.bb-brand small{display:block;font-size:8px;letter-spacing:2px;color:#5b627a;font-weight:600}
-.bb-power{margin-left:auto;display:flex;align-items:center}
-/* 电源播放按钮：停止=红色，播放=绿色 */
-.pwr{width:27px;height:27px;border-radius:50%;font-size:12px;color:#fff;cursor:pointer;
-  display:flex;align-items:center;justify-content:center;transition:.25s;border:none;
-  background:radial-gradient(circle at 35% 30%,#ff8585,#d92b3a);
-  box-shadow:0 0 10px rgba(255,90,90,.55), inset 0 1px 3px rgba(255,255,255,.35)}
-.pwr.on{background:radial-gradient(circle at 35% 30%,#8dffc0,#1db56b);
-  box-shadow:0 0 16px rgba(60,230,150,.75), inset 0 2px 4px rgba(255,255,255,.4)}
-.pwr:active{transform:scale(.94)}
+  /* ---------------- Overlays ---------------- */
+  .overlay{
+    position:fixed;
+    inset:0;
+    z-index:10;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:18px;
+    background:radial-gradient(ellipse at 50% 45%,rgba(4,11,16,.55),rgba(3,8,12,.9));
+    animation:overlayIn .22s ease-out;
+  }
+  @keyframes overlayIn{from{opacity:0}to{opacity:1}}
+  .card{
+    position:relative;
+    width:min(560px,100%);
+    max-height:92dvh;
+    overflow:auto;
+    padding:clamp(22px,4.4vw,34px) clamp(18px,4vw,32px);
+    text-align:center;
+    background:
+      radial-gradient(ellipse at 50% 0%,rgba(255,150,60,.1),transparent 60%),
+      linear-gradient(170deg,rgba(13,28,37,.97),rgba(6,15,21,.99));
+    border:1px solid rgba(255,183,90,.34);
+    box-shadow:0 24px 90px rgba(0,0,0,.7), inset 0 0 70px rgba(255,140,40,.04);
+    border-radius:4px;
+  }
+  .card::before{
+    content:"";
+    position:absolute;
+    top:0;left:0;right:0;
+    height:2px;
+    background:linear-gradient(90deg,transparent,var(--amber),transparent);
+    opacity:.8;
+  }
+  .eyebrow{
+    font-size:9px;
+    letter-spacing:.42em;
+    color:rgba(255,200,130,.7);
+    margin-bottom:12px;
+  }
+  .title{
+    margin:0;
+    font-size:clamp(36px,9vw,60px);
+    line-height:.92;
+    font-weight:900;
+    letter-spacing:.14em;
+    color:#ffd79c;
+    text-shadow:0 0 34px rgba(255,140,40,.45),0 4px 0 rgba(70,30,0,.4);
+  }
+  .title span{color:#ff6b4a;text-shadow:0 0 34px rgba(255,80,40,.5),0 4px 0 rgba(70,20,0,.4);}
+  .subtitle{
+    margin-top:8px;
+    font-size:10px;
+    letter-spacing:.38em;
+    color:rgba(255,228,185,.72);
+  }
+  .lede{
+    margin:16px auto 18px;
+    max-width:42ch;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    font-size:13px;
+    line-height:1.6;
+    color:rgba(235,228,212,.78);
+  }
+  .controls{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:8px 14px;
+    margin:0 auto 20px;
+    padding:12px 14px;
+    max-width:400px;
+    text-align:left;
+    border-top:1px solid rgba(255,190,110,.16);
+    border-bottom:1px solid rgba(255,190,110,.16);
+    font-size:11px;
+    color:rgba(240,230,210,.82);
+  }
+  kbd{
+    display:inline-block;
+    padding:2px 6px;
+    margin-right:5px;
+    border:1px solid rgba(255,200,140,.4);
+    border-bottom-width:2px;
+    border-radius:3px;
+    background:rgba(255,255,255,.05);
+    font-family:inherit;
+    font-size:10px;
+    color:#ffe3bd;
+  }
+  .btn{
+    display:inline-block;
+    font:inherit;
+    font-size:14px;
+    font-weight:800;
+    letter-spacing:.2em;
+    color:#221104;
+    background:linear-gradient(180deg,#ffd68e,#f2a33c);
+    border:none;
+    border-radius:3px;
+    padding:14px 38px;
+    cursor:pointer;
+    box-shadow:0 5px 0 #9a5514,0 14px 34px rgba(255,140,40,.25);
+    transition:transform .07s ease, box-shadow .07s ease, filter .15s;
+    touch-action:manipulation;
+  }
+  .btn:hover{filter:brightness(1.06);}
+  .btn:active{transform:translateY(4px);box-shadow:0 1px 0 #9a5514;}
+  .btn.ghost{
+    background:transparent;
+    border:1px solid rgba(255,200,140,.36);
+    color:#ffd9a2;
+    box-shadow:none;
+    padding:12px 22px;
+    font-size:11px;
+  }
+  .btn.ghost:hover{background:rgba(255,190,110,.08);}
+  .btn.ghost:active{transform:translateY(1px);}
+  .btn-row{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:14px;}
+  .best{
+    margin-top:16px;
+    font-size:9px;
+    letter-spacing:.24em;
+    color:rgba(255,225,180,.55);
+  }
+  .best b{color:var(--amber-hi);font-size:13px;letter-spacing:.06em;}
+  .note{
+    margin-top:10px;
+    font-size:9px;
+    letter-spacing:.12em;
+    color:rgba(235,225,205,.4);
+  }
+  .stats{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:10px;
+    margin:18px 0 22px;
+  }
+  .stat{
+    padding:12px 6px;
+    border:1px solid rgba(255,190,110,.18);
+    border-radius:3px;
+    background:rgba(255,255,255,.025);
+  }
+  .stat .k{font-size:8px;letter-spacing:.24em;color:rgba(255,210,160,.6);}
+  .stat .v{margin-top:5px;font-size:24px;font-weight:800;color:#ffe4b8;text-shadow:0 0 16px rgba(255,160,60,.3);}
+  .newbest{
+    display:inline-block;
+    margin-bottom:14px;
+    padding:4px 10px;
+    border:1px solid rgba(255,220,140,.5);
+    color:#ffe9b8;
+    font-size:9px;
+    letter-spacing:.3em;
+    animation:lowPulse 1.1s infinite;
+  }
 
-/* LED 电平灯 */
-/* LED 电平灯：高度随灯格自适应，避免被裁切 */
-.vu{display:flex;align-items:flex-end;gap:4px;height:auto;background:#14161f;border-radius:10px;
-  padding:10px;border:1px solid #3d4358;margin-bottom:12px;cursor:pointer;transition:border-color .2s}
-.vu:hover{border-color:var(--accent)}
-.vu .seg{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;height:auto}
-.vu .seg i{display:block;border-radius:1.5px;height:5px;background:#262b3d;transition:background .1s}
-.vu .seg i.lit.g{background:var(--green);box-shadow:0 0 5px rgba(76,212,139,.8)}
-.vu .seg i.lit.y{background:var(--amber);box-shadow:0 0 5px rgba(255,201,77,.8)}
-.vu .seg i.lit.r{background:var(--red);box-shadow:0 0 5px rgba(255,107,129,.8)}
-.vu.idle .seg i.lit{background:#262b3d;box-shadow:none}
-
-/* 歌词屏幕（卡带中间）——固定高度，内容更新不引起位移 */
-.screen{background:linear-gradient(180deg,#0c1610,#0a130e);border-radius:12px;border:2px solid #3d4358;
-  padding:0;height:auto;flex:1 1 150px;min-height:150px;overflow:hidden;position:relative;margin-bottom:14px;
-  box-shadow:inset 0 0 30px rgba(0,255,170,.05)}
-.screen::after{content:'';position:absolute;inset:0;pointer-events:none;
-  background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px)}
-/* 歌词内容层（与状态标签分离，避免被重绘覆盖） */
-.sc-body{position:absolute;inset:0}
-/* 歌词匹配状态：歌词板左上角 */
-.lrc-tag{position:absolute;left:10px;top:5px;z-index:3;pointer-events:none;text-align:left;
-  font-size:10px;line-height:1.4;letter-spacing:.4px;color:#4a9d74;opacity:.9;
-  max-width:50%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lrc-tag:empty{display:none}
-/* 重新搜索按钮：歌词板右上角 */
-.lrc-retry{position:absolute;right:8px;top:4px;z-index:4;height:18px;padding:0 7px;
-  font-size:10px;line-height:1;border-radius:9px;color:#7fe0b0;cursor:pointer;
-  background:rgba(110,255,184,.08);border:1px solid rgba(110,255,184,.32);
-  transition:.18s;white-space:nowrap}
-.lrc-retry:hover{background:rgba(110,255,184,.18);color:#aaffcc;border-color:rgba(110,255,184,.6)}
-.screen .inner{height:100%;display:flex;flex-direction:column;justify-content:center;gap:6px;
-  padding:14px 16px}
-.lc{font-size:14px;line-height:1.5;color:#3f8f6b;text-align:center;white-space:nowrap;
-  overflow:hidden;text-overflow:ellipsis;transition:.25s}
-.lc.cur{font-size:16px;font-weight:700;color:#6effb8;text-shadow:0 0 12px rgba(110,255,184,.55)}
-.lc.near{color:#57ab82}
-.lc-far{color:#3f8f6b}
-.screen .plain{position:absolute;inset:0;overflow-y:auto;padding:14px 18px;white-space:pre-wrap;
-  font-size:13px;line-height:1.9;color:#5cc493}
-.screen .hint{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
-  justify-content:center;color:#4a9d74;font-size:12px;gap:6px;text-align:center;line-height:1.8}
-.screen .hint .big{font-size:26px;opacity:.8}
-
-/* 卡带仓 + 喇叭 */
-.deck{display:flex;align-items:stretch;gap:14px;flex:1 1 190px;min-height:150px}
-.speaker{flex:1;aspect-ratio:1.15;max-height:120px;align-self:center;border-radius:12px;background:
-  radial-gradient(circle at center,#1b1f2b 0 30%,#262b3b 30%);
-  background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.04) 0 2px,transparent 2px 6px),
-    repeating-linear-gradient(-45deg,rgba(255,255,255,.04) 0 2px,transparent 2px 6px);
-  background-color:#20242f;border:1px solid #3d4358;display:flex;align-items:center;justify-content:center}
-.cassette{flex:2.2;min-width:0;background:linear-gradient(180deg,#3a3f52,#2e3345);border-radius:12px;
-  border:1px solid #4a5068;padding:12px 14px;position:relative;
-  display:flex;flex-direction:column;justify-content:flex-start}
-.cassette .label{flex:0 0 26px;height:26px;line-height:26px;border-radius:6px;background:linear-gradient(90deg,var(--accent),var(--accent2));
-  margin-bottom:10px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;
-  color:#fff;letter-spacing:1px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 8px}
-/* 歌名条 */
-.label-row{display:flex;align-items:center;gap:6px;margin-bottom:10px}
-.label-row .label{flex:1;min-width:0;margin-bottom:0}
-.pl-btn{flex-shrink:0;height:26px;padding:0 9px;border-radius:6px;border:none;cursor:pointer;
-  display:flex;align-items:center;gap:3px;white-space:nowrap;font-size:10px;font-weight:600;color:#c8cede;
-  background:linear-gradient(180deg,#4a5166,#303646);transition:.15s;
-  box-shadow:0 2px 5px rgba(0,0,0,.35), inset 0 1px 2px rgba(255,255,255,.18)}
-.pl-btn:hover{color:#fff;box-shadow:0 2px 8px rgba(108,140,255,.4), inset 0 1px 2px rgba(255,255,255,.25)}
-.pl-btn:active{transform:scale(.95)}
-.pl-btn svg{width:12px;height:12px;flex-shrink:0}
-/* 顶部：播放列表按钮靠右，紧挨电源键左侧 */
-.bb-top .pl-btn{margin-left:auto;margin-right:8px;height:24px;padding:0 8px}
-.bb-top .pl-btn svg{width:11px;height:11px}
-.bb-top .bb-power{margin-left:0}
-.reels{display:flex;align-items:center;gap:14px;padding:6px 12px;min-height:78px;max-width:100%;flex:1 1 auto;min-width:0}
-svg.reel{width:66px;height:66px;width:clamp(46px,14vw,66px);height:clamp(46px,14vw,66px);
-  flex:0 0 auto;align-self:center;transform-origin:50% 50%;min-width:0;overflow:visible;display:block}
-/* 转轮中间的进度条：自定义色带，无滑块，时间在下方 */
-.tape-progress{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
-.seek-bar{width:100%;height:20px;background:var(--border);border-radius:7px;position:relative;
-  overflow:hidden;cursor:pointer;touch-action:none}
-.seek-fill{position:absolute;left:0;top:0;bottom:0;width:0;
-  background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:7px}
-.tp-times{display:flex;justify-content:space-between;font-size:10px;color:var(--sub)}
-/* 旋转作用在 SVG 根元素：转轴 = 盒子中心 = 圆心，不会再绕辐条外接框中心画圈 */
-.reel.rolling{animation:rot var(--reel-turn,3s) linear infinite;transform-origin:50% 50%;will-change:transform}
-/* 如需左右轮差速，单独给右轮设 --reel-turn-r（如 4.14s），默认同速 */
-#reelR.rolling{animation-duration:var(--reel-turn-r,var(--reel-turn,3s))}
-@keyframes rot{to{transform:rotate(360deg)}}
-.tape-line{position:absolute;top:50%;left:10px;right:10px;height:2px;background:#171a26;z-index:0}
-@media(max-width:640px){.speaker{display:none}.cassette{flex:1}}
-
-/* 转轮下方走带控制键 */
-.deck-ctl{display:flex;align-items:center;justify-content:center;gap:22px;
-  margin-top:auto;margin-bottom:16px}
-.dctl{width:27px;height:27px;border-radius:50%;border:none;cursor:pointer;
-  color:#c8cede;font-size:15px;display:flex;align-items:center;justify-content:center;transition:.15s;
-  background:radial-gradient(circle at 35% 30%,#4a5166,#303646);
-  box-shadow:0 3px 8px rgba(0,0,0,.35), inset 0 1px 3px rgba(255,255,255,.22)}
-.dctl:hover{color:#fff;box-shadow:0 3px 8px rgba(0,0,0,.35), inset 0 1px 3px rgba(255,255,255,.22), 0 0 8px rgba(108,140,255,.45)}
-.dctl:active{transform:scale(.92)}
-.dctl svg{width:13px;height:13px;display:block}
-.pwr svg{width:13px;height:13px;display:block}
-/* 循环模式键：与电源键同款渐变风格 */
-.dctl.accent{background:radial-gradient(circle at 35% 30%,#8ea6ff,#5a6ee0);color:#fff;
-  box-shadow:0 3px 8px rgba(0,0,0,.3), inset 0 1px 3px rgba(255,255,255,.4), 0 0 10px rgba(108,140,255,.55)}
-
-/* ---------- 播放条 ---------- */
-footer{flex-shrink:0;border-top:1px solid var(--border);background:rgba(18,20,28,.92);
-  backdrop-filter:blur(10px);padding:10px 18px calc(10px + env(safe-area-inset-bottom))}
-.now{display:flex;align-items:center;gap:12px;margin-bottom:8px}
-.now .cov{width:46px;height:46px;border-radius:10px;background:var(--card2);display:flex;align-items:center;
-  justify-content:center;font-size:20px;overflow:hidden;flex-shrink:0}
-.now .cov img{width:100%;height:100%;object-fit:cover}
-.now .info{flex:1;min-width:0}
-.now .t{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.now .a{font-size:12px;color:var(--sub);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.progress{display:flex;align-items:center;gap:10px;font-size:11px;color:var(--sub)}
-input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:4px;border-radius:2px;
-  background:var(--border);outline:none;cursor:pointer}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;
-  background:var(--accent);box-shadow:0 0 6px rgba(108,140,255,.7)}
-.controls{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:8px}
-.ctl{font-size:17px;color:var(--sub);padding:8px;transition:.15s}
-.ctl:hover{color:var(--text)}
-.ctl.main{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));
-  color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 18px rgba(108,140,255,.4)}
-.ctl.on{color:var(--accent)}
-/* LED 灯行 */
-.vu-row{display:flex;align-items:stretch;gap:12px;margin-bottom:12px}
-#vu{flex:1;min-width:0}
-@media(max-width:860px){
-  main{flex-direction:column}
-  .vol span{display:none}
-}
-@media(max-width:480px){
-  header{padding:8px 10px;gap:6px}
-  .logo{font-size:14px;gap:6px}
-  .logo .icon{width:24px;height:24px;font-size:13px}
-  .hbtn{padding:6px 10px;font-size:12px}
-}
-/* ---------- 横屏布局：左右等宽两半，中间分割线 ---------- */
-@media (orientation:landscape){
-  /* 横屏高度有限：弹窗压缩，避免内容被截断 */
-  .dialog{max-height:96vh}
-  .dlg-head{padding:10px 16px 0}
-  .dlg-head h3{font-size:14px}
-  .tabs{padding:8px 16px 0;gap:6px}
-  .tab{padding:5px 10px;font-size:12px}
-  .dlg-body{padding:10px 16px 14px}
-  .dlg-body .hint{font-size:10.5px;margin-top:6px;line-height:1.55}
-  .pan-actions{margin-top:8px;gap:6px}
-  .pan-actions .btn,#tabSearch .btn,#tabUrl .btn{padding:7px 12px;font-size:12px}
-  .rec-wrap{align-items:stretch;padding:8px 10px}
-  .boombox{max-width:900px;height:100%;margin:0 auto;padding:12px 16px;border-radius:18px;position:relative;
-    display:grid;grid-template-columns:1fr 1px 1fr;
-    grid-template-rows:auto auto 1fr auto;
-    grid-template-areas:"top div deck" "vu div deck" "screen div deck" ". div ctl";
-    gap:6px 8px;align-items:stretch}
-  .boombox::before{content:'';grid-area:div;width:1px;background:#3d4358;justify-self:center}
-  .bb-top{grid-area:top;margin-bottom:0}
-  .bb-brand{min-width:0}
-  .bb-power{margin-left:auto}
-  .pwr{width:30px;height:30px}
-  .vu-row{grid-area:vu;margin-bottom:0}
-  .vu{padding:8px}
-  .vu .seg i{height:4px}
-  .deck{display:contents}
-  .deck .speaker{display:none}
-  .screen{grid-area:screen;height:100%;min-height:130px;margin-bottom:0}
-  .lrc-tag{font-size:9px;top:4px;left:8px}
-  .lrc-retry{font-size:9px;height:16px;padding:0 6px;right:6px;top:3px}
-  .cassette{grid-area:deck;min-width:0;padding:3px 12px 10px;align-self:stretch;
-    display:flex;flex-direction:column;justify-content:flex-start;gap:8px}
-  .cassette .label{flex:0 0 38px;height:38px;line-height:38px;font-size:15px;letter-spacing:1.5px;margin-bottom:0}
-  .deck .deck-ctl{margin-top:auto}
-  .reels{flex:1;min-height:0;gap:16px}
-  svg.reel{width:90px;height:90px;width:clamp(84px,24vh,124px);height:clamp(84px,24vh,124px)}
-  .deck-ctl{grid-area:ctl;margin-top:0;margin-bottom:12px;gap:18px;align-self:center;justify-self:center}
-  .dctl{width:40px;height:40px}
-  .dctl svg{width:18px;height:18px}
-}
-/* 横屏且高度受限（手机横屏）时的紧凑微调 */
-@media (orientation:landscape) and (max-height:560px){
-  header{padding:6px 12px;gap:8px}
-  .logo{font-size:14px}
-  .logo .icon{width:24px;height:24px;font-size:13px;border-radius:6px}
-  .hbtn{padding:6px 10px;font-size:12px}
-  .pane-head{padding:4px 12px;font-size:11px}
-  .rec-wrap{padding:6px 10px}
-  .boombox{padding:6px 12px;gap:5px 8px}
-  .vu{padding:6px;gap:3px}
-  .vu .seg i{height:3px}
-  .screen{min-height:90px}
-  .screen .lc{font-size:12px}
-  .screen .lc.cur{font-size:14px}
-  .cassette{padding:3px 10px 8px}
-  .cassette .label{flex:0 0 34px;height:34px;line-height:34px;margin-bottom:0;font-size:13px}
-  .label-row{margin-bottom:6px;gap:5px}
-  .pl-btn{height:20px;font-size:9px;padding:0 7px}
-  .reels{min-height:56px;padding:2px 8px;gap:10px}
-  svg.reel{width:84px;height:84px;width:clamp(80px,22vh,112px);height:clamp(80px,22vh,112px)}
-  .seek-bar{height:14px}
-  .dctl{width:36px;height:36px}
-  .dctl svg{width:16px;height:16px}
-  .deck-ctl{margin-bottom:8px}
-  .pwr{width:24px;height:24px}
-}
-
-/* ---------- 弹窗 ---------- */
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
-.modal.show{display:flex}
-.dialog{background:var(--card);border:1px solid var(--border);border-radius:16px;width:100%;max-width:520px;
-  max-height:85vh;display:flex;flex-direction:column;overflow:hidden}
-.dlg-head{padding:16px 20px 0;display:flex;align-items:center}
-.dlg-head h3{font-size:16px;flex:1}
-.dlg-close{font-size:18px;color:var(--sub);padding:4px 8px}
-.tabs{display:flex;gap:8px;padding:12px 20px 0}
-.tab{padding:7px 14px;border-radius:9px;font-size:13px;background:var(--bg2);color:var(--sub)}
-.tab.on{background:var(--accent);color:#fff}
-.dlg-body{padding:16px 20px 20px;overflow-y:auto}
-.url-row{display:flex;gap:8px}
-.url-row input{flex:1;background:var(--bg2);border:1px solid var(--border);border-radius:9px;
-  padding:10px 12px;color:var(--text);font-size:13px;outline:none}
-.url-row input:focus{border-color:var(--accent)}
-.btn{padding:9px 16px;border-radius:9px;background:linear-gradient(135deg,var(--accent),var(--accent2));
-  color:#fff;font-size:13px;flex-shrink:0}
-.btn.ghost{background:var(--bg2);border:1px solid var(--border);color:var(--text)}
-.btn.ghost:hover{border-color:var(--accent)}
-/* 百度网盘页：按钮纵向排列 */
-.pan-actions{display:flex;flex-direction:column;gap:8px;margin-top:12px}
-.pan-actions .btn{width:100%;display:flex;align-items:center;justify-content:center;gap:6px}
-.pan-actions .btn svg{width:15px;height:15px;flex-shrink:0}
-.hint{font-size:11px;color:var(--sub);margin-top:8px;line-height:1.7}
-.search-row{display:flex;gap:8px;margin-bottom:12px}
-.search-row input{flex:1;background:var(--bg2);border:1px solid var(--border);border-radius:9px;
-  padding:10px 12px;color:var(--text);font-size:13px;outline:none}
-.res-item{padding:10px 12px;border-radius:10px;cursor:pointer;transition:.15s;border:1px solid transparent}
-.res-item:hover{background:var(--bg2);border-color:var(--border)}
-.res-item .t{font-size:13px;font-weight:500}
-.res-item .a{font-size:11px;color:var(--sub);margin-top:2px}
-.res-sec{display:flex;align-items:baseline;gap:8px;margin:14px 2px 6px;font-size:11px;
-  font-weight:700;color:#8ea6ff;letter-spacing:.3px}
-.res-sec:first-child{margin-top:4px}
-.res-sec em{font-style:normal;font-weight:400;font-size:10px;color:var(--sub)}
-.res-badge{display:inline-block;margin-left:6px;padding:1px 5px;border-radius:4px;font-style:normal;
-  font-size:9px;font-weight:600;color:#9db0ff;background:rgba(108,140,255,.16);
-  border:1px solid rgba(108,140,255,.3);vertical-align:1px}
-/* 内置浏览器提示条 */
-.bg-tip{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:60;
-  display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;
-  background:rgba(30,34,48,.96);border:1px solid rgba(108,140,255,.4);
-  box-shadow:0 6px 24px rgba(0,0,0,.45);backdrop-filter:blur(8px);font-size:11px;color:#c8cede;line-height:1.5}
-.bg-tip button{flex-shrink:0;border:none;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:700;
-  color:#fff;background:linear-gradient(135deg,#6c8cff,#8ea6ff);cursor:pointer}
-.bg-tip i{flex-shrink:0;font-style:normal;color:#8b93a8;cursor:pointer;padding:2px 4px}
-.loading{text-align:center;color:var(--sub);font-size:13px;padding:30px}
-.spin{display:inline-block;width:18px;height:18px;border:2px solid var(--border);border-top-color:var(--accent);
-  border-radius:50%;animation:sp .8s linear infinite;vertical-align:-4px;margin-right:8px}
-@keyframes sp{to{transform:rotate(360deg)}}
-#dropMask{position:fixed;inset:0;background:rgba(108,140,255,.15);border:2px dashed var(--accent);
-  display:none;align-items:center;justify-content:center;font-size:20px;z-index:99;pointer-events:none;
-  color:var(--accent);font-weight:600}
-.toast{position:fixed;bottom:110px;left:50%;transform:translateX(-50%);background:#2b3042;color:var(--text);
-  padding:10px 18px;border-radius:10px;font-size:13px;z-index:60;opacity:0;transition:.3s;pointer-events:none;
-  border:1px solid var(--border);max-width:80vw;text-align:center}
-.toast.show{opacity:1}
-
-/* ---------- 音响调节弹层 ---------- */
-.eq-dialog{max-width:460px}
-.eq-row{display:grid;grid-template-columns:44px 1fr 42px;align-items:center;gap:10px;margin-bottom:16px}
-.eq-row .lb{font-size:13px;color:var(--sub)}
-.eq-row .vv{font-size:12px;color:var(--sub);text-align:right;font-variant-numeric:tabular-nums}
-.bar{height:14px;background:var(--border);border-radius:7px;position:relative;overflow:hidden;
-  cursor:pointer;touch-action:none}
-.bar-fill{position:absolute;left:0;top:0;bottom:0;width:0;
-  background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:7px}
-.bar-fill.bass{background:linear-gradient(90deg,#2fd08a,#7be3b0)}
-.bar-fill.treb{background:linear-gradient(90deg,#ffb14d,#ffd98a)}
-.eq-presets{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
-.chip{padding:7px 14px;border-radius:999px;background:var(--bg2);border:1px solid var(--border);
-  font-size:12px;color:var(--sub);transition:.15s}
-.chip.on{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent}
+  @media (max-width:520px){
+    .hud-top{grid-template-columns:minmax(96px,1fr) auto minmax(96px,1fr);}
+    .panel{padding:6px 8px;}
+    .health-num{font-size:14px;}
+    .ammo-panel{min-width:96px;}
+    .ammo-mag{font-size:19px;}
+    .wave-num{font-size:26px;}
+    .hintbar{display:none;}
+    .controls{gap:6px 10px;font-size:10px;}
+    .card{padding:20px 16px;}
+  }
+  @media (pointer:coarse){
+    .desktop-hint{display:none;}
+  }
+  @media (pointer:fine){
+    .touch-hint{display:none;}
+  }
 </style>
 </head>
-<body data-page-node-id="BdnPlGZCahzTTU9I2qX9wN">
+<body>
+<canvas id="game" aria-label="Beachhead Defense game canvas"></canvas>
 
-<header data-page-node-id="hM9paqCDyPn7XvS20uyTCv">
-  <div data-page-node-id="9q6OFSalWSfuwqhpZi7rQN" class="logo"><div data-page-node-id="WnecKK41oGR08XQ1JcUsH6" class="icon"><!--pnid:1hbQTac5Dz7MkerDvV6oLE-->📻</div><!--pnid:Zzji0tvqYtXqUpumKewkhB-->云音卡带机</div>
-  <div data-page-node-id="H6GpahEOLSVUzO2U2MFRGP" class="spacer"></div>
-  <button data-page-node-id="sYE44NSFGlNacsELN44fBr" class="hbtn" id="btnOnline"><!--pnid:WbU4JrpbUIlnA4v4jlm8na-->🌐 在线歌曲</button>
-  <button data-page-node-id="ZBgjLlWinphJEoIMgJfxMf" class="hbtn primary" id="btnLocal"><!--pnid:jhDKEA8H2eusr7Tae73liO-->📂 打开本地歌曲</button>
-  <input data-page-node-id="PntEkuZcSP7I8o6guz7khX" accept="audio/*,.mp3,.flac,.m4a,.wav,.ogg,.aac,.lrc" id="fileInput" multiple type="file" style="display:none">
-</header>
-
-<main data-page-node-id="jMKZhzN71ycICwFoxwARGm">
-  <!--pnid:HrqQOh6rjJxm9TNIg5FUux--><!-- 播放列表：抽屉弹层，不挤压机身 -->
-  <div data-page-node-id="icFJNS5Wt4hg3LYf7Jc3bN" class="list-mask" id="listMask"></div>
-  <section data-page-node-id="1P0eqbZcnki9lf4lTzSgD8" class="pane" id="listPane">
-    <div data-page-node-id="K56WxJWA4zBfEjGRgWfaa3" class="pane-head">
-      <span data-page-node-id="6os4WXBEW24g1N7Gu8gv6O" id="listTitle"><!--pnid:024ZUYgQ6UcDEr7FNEvnbE-->播放列表（0）</span>
-      <div data-page-node-id="xbFeSZgEb9A8FGpcXrFSXn" class="tools">
-        <button data-page-node-id="6Qp1MotUgCBmN7zgMKmFqS" class="mini" id="btnClear"><!--pnid:1rxwOZvnIzzECGEIhBu0qI-->清空</button>
-        <button data-page-node-id="GuOTycRfz7UFxYxEIxwqtG" class="mini list-close" id="btnListClose" title="关闭"><!--pnid:IKB7MpbGZt2KLn1v8dh7Jb-->✕</button>
+<!-- ================= HUD ================= -->
+<div id="hud" class="hud hidden">
+  <div class="hud-top">
+    <div class="panel" id="healthPanel">
+      <div class="label">HULL INTEGRITY</div>
+      <div class="health-row">
+        <div class="bar"><div class="bar-fill" id="healthFill"></div></div>
+        <div class="health-num" id="healthNum">100</div>
       </div>
     </div>
-    <div data-page-node-id="Ish4SUI3iqGtLwOXKOszXC" id="songList">
-      <div data-page-node-id="ZguasEggvfcfmFtlrST8zX" class="empty" id="listEmpty">
-        <div data-page-node-id="mkMDkOMW8YAaAQlT0D8ljo" class="big"><!--pnid:LVoLFQZHpvLjtqsyQeeYWh-->🎧</div><!--pnid:AUExiTpKiIX0fKRRrOyjSL-->
-        还没有歌曲<br data-page-node-id="7wkIuo1w3vWM36pEEsdKpS"><!--pnid:4v95v7ByXqtYQP24pKFIUg-->
-        点击右上角「打开本地歌曲」添加电脑/手机里的 MP3<br data-page-node-id="FRb4skyxcUWY8dHSsaZdUY"><!--pnid:pH5r3pMbQZhRddbquRMHP5-->
-        或使用「在线歌曲」搜索免费曲库、粘贴歌曲链接
-      </div>
+    <div class="wave-panel">
+      <div class="wave-label">WAVE</div>
+      <div class="wave-num" id="waveNum">1</div>
+      <div class="score-line">SCORE <b id="scoreNum">0</b></div>
     </div>
-  </section>
-
-  <!--pnid:wuaAkEdMK1wtRHlx0YSsI8--><!-- 卡带录音机 -->
-  <section data-page-node-id="zcNJnJddvFiUJkGsSdnFMD" class="pane" id="recPane">
-    <div data-page-node-id="pLolbLuDHFlnoo0dx7bNX5" class="rec-wrap">
-      <div data-page-node-id="2U7Y5Mny7UATBlMBlxbZyM" class="boombox" id="boombox">
-        <div data-page-node-id="atMADLEf81lR5hpcx8E7X0" class="bb-top">
-          <div data-page-node-id="Kp2OjmCSUyrFWksTRPp0HD" class="bb-brand"><!--pnid:xePK9rGFDZg3xRCGODg2b7-->YUNYIN STEREO<small data-page-node-id="cngCmOq2elzhP7bXDS3Kgr"><!--pnid:3mdeQfq8bGGL3hE9p4eSSH-->MC-1980 · CASSETTE PLAYER</small></div>
-          <button data-page-node-id="d5nTbWi5K8LCyfHUMAOnXr" class="pl-btn" id="btnListShow" title="展开播放列表"><svg data-page-node-id="LBP9eDFVckfL4S6iPN29KE" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.2" viewBox="0 0 24 24"><line data-page-node-id="BEK2feiT62AanwLKk6OAbk" x1="9" x2="21" y1="6" y2="6"/><line data-page-node-id="CHPTtCkpE10muGQCgvKaF4" x1="9" x2="21" y1="12" y2="12"/><line data-page-node-id="R6tmTnluZAbXZpnlTduxOn" x1="9" x2="21" y1="18" y2="18"/><circle data-page-node-id="g78fRP81HtIOGLSRc74fj5" cx="4" cy="6" fill="currentColor" r="1.3" stroke="none"/><circle data-page-node-id="nmjlLMDS5ulEFEK8RCbmOl" cx="4" cy="12" fill="currentColor" r="1.3" stroke="none"/><circle data-page-node-id="AtgIXKSXuRNEXBr1eMMSon" cx="4" cy="18" fill="currentColor" r="1.3" stroke="none"/></svg><!--pnid:B1Iiw09lNQO8tLS9qj4fzS-->播放列表</button>
-          <div data-page-node-id="61w1DX0mfhL8XLiUtzwZa3" class="bb-power"><button data-page-node-id="rFD6awiAMUntI700ZpmykJ" class="pwr" id="btnPower" title="播放 / 停止"><svg data-page-node-id="xHgHk9G4A2KaTy8LeHCsXz" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.4" viewBox="0 0 24 24"><path data-page-node-id="ZUoFGdyolkI26t7omV4skl" d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line data-page-node-id="ppvXbWNk5qwMvV00Nk410c" x1="12" x2="12" y1="2" y2="12"/></svg></button></div>
-        </div>
-
-        <div data-page-node-id="P4O59ULz6AaFKrlLaLeT01" class="vu-row">
-          <div data-page-node-id="IqrlRdcJ5NS0N4FohodC6g" class="vu idle" id="vu"></div>
-        </div>
-
-        <div data-page-node-id="iSZDrJXklfFkZTa4R2Xa3J" class="screen" id="screen">
-          <div data-page-node-id="S56mGUMnnMwLFS1ULK29OU" class="sc-body" id="scBody">
-            <div data-page-node-id="ajKEmW40DU5sBZfp946meT" class="hint" id="screenHint">
-              <span data-page-node-id="FtpNZK5nLw8CUiS8D3ZsUw" class="big"><!--pnid:827GV3F4p4K3rwbZgmcgNu-->📼</span><!--pnid:KCFA1HFKRMq3HC4vKJRgYM-->
-              播放歌曲后自动联网搜索歌词<br data-page-node-id="enRAbZGhORaBQDhcvNBGHT"><!--pnid:G9j3yfjN2xqzG2uhu5h0mg-->
-              歌词将在这里逐行同步显示
-            </div>
-          </div>
-          <div data-page-node-id="fqs7pWWBx0IUBkzIiUZrwF" class="lrc-tag" id="lrcStatus"></div>
-          <button data-page-node-id="9y2o3ABqs67Vjjjl87jdlW" class="lrc-retry" id="btnLrcRetry" title="重新搜索歌词"><!--pnid:J2c2ES1W0MItEWZzqzVP2n-->重新搜索</button>
-        </div>
-
-        <div data-page-node-id="BtpMpQmfLqHRHkhD0kcyeD" class="deck">
-          <div data-page-node-id="cYQlhEvhLcnggPltJIqZHq" class="speaker"></div>
-          <div data-page-node-id="mvkd5m8DxhFmiTcnBCPeCY" class="cassette">
-            <div data-page-node-id="mThxZ3kIZn9iQ1wp9zUTb0" class="label" id="tapeLabel"><!--pnid:KzEgpuG9fgI4HPZnWEo0x4-->NO TAPE</div>
-            <div data-page-node-id="2JR9UMCYQbDZtQrmiI5fBw" class="reels">
-              <svg data-page-node-id="WVun59PcFG3V5dIq1IvjOJ" class="reel" height="66" id="reelL" viewBox="0 0 100 100" width="66">
-                <circle data-page-node-id="meZL400sLC112pKzYKEcuE" cx="50" cy="50" fill="#2b3044" r="42" stroke="#4a5068" stroke-width="7"/>
-                <g data-page-node-id="09PXfddEySc5PEuGpMa20p" class="spokes">
-                  <g data-page-node-id="mcLov7gCY6FJQVcqPJh9rN" fill="none" stroke="#565d78" stroke-linecap="round" stroke-width="9">
-                    <line data-page-node-id="8iF1YNOQbq10Lhm5qSVrPd" x1="50" x2="50" y1="16" y2="34"/>
-                    <line data-page-node-id="5HvlsEuGBUBP2M6YDwcjHu" x1="79.4" x2="63.9" y1="67" y2="58"/>
-                    <line data-page-node-id="UlCzCXKiSmk0dW05RZFp6q" x1="20.6" x2="36.1" y1="67" y2="58"/>
-                  </g>
-                </g>
-                <circle data-page-node-id="MV7Q4PYXMW1M7XxEYK44fO" cx="50" cy="50" fill="#4a5068" r="9"/>
-              </svg>
-              <!--pnid:9lg0UNY9r1rysfZa4aGzwi--><!-- 转轮中间：进度条（点击一次 = 播放/停止），时间在下方 -->
-              <div data-page-node-id="4SC7sk9jroHysmHBoiiMBk" class="tape-progress">
-                <div data-page-node-id="3q0UWHUzQKZCg0WmqOY7J4" class="seek-bar" id="seekBar"><div data-page-node-id="TZziLeTWb2S1z48wmlfxKO" class="seek-fill" id="seekFill"></div></div>
-                <div data-page-node-id="N8n38moOzH6dI3aduSyrOE" class="tp-times"><span data-page-node-id="U9kZuBmpUaFBQjrjIbVEig" id="tCur"><!--pnid:5kUHKTPYX9P2KlJmVaql3z-->0:00</span><span data-page-node-id="3AprTfFzpREuyR6g0Xbgd9" id="tDur"><!--pnid:sgPoOxpk7nAy7dkxNM9fkj-->0:00</span></div>
-              </div>
-              <svg data-page-node-id="lKC2Uc4YjE8JRQ0VWI1iVv" class="reel" height="66" id="reelR" viewBox="0 0 100 100" width="66">
-                <circle data-page-node-id="0OYZDOiz8qUWtQWNsn8VLB" cx="50" cy="50" fill="#2b3044" r="42" stroke="#4a5068" stroke-width="7"/>
-                <g data-page-node-id="EHVjw1lB2gFHSOeXtsLFGB" class="spokes">
-                  <g data-page-node-id="6yb2qEIBxCHjuQ8pHSE2j0" fill="none" stroke="#565d78" stroke-linecap="round" stroke-width="9">
-                    <line data-page-node-id="VfD76f7qeCuBtpwGFmxc6n" x1="50" x2="50" y1="16" y2="34"/>
-                    <line data-page-node-id="s0MiPKHthvsC6NrRK0K02U" x1="79.4" x2="63.9" y1="67" y2="58"/>
-                    <line data-page-node-id="Wxc9q2nK6kw7LfU7vK9gyo" x1="20.6" x2="36.1" y1="67" y2="58"/>
-                  </g>
-                </g>
-                <circle data-page-node-id="gGMPVeYAAqH5FI01tyeAgc" cx="50" cy="50" fill="#4a5068" r="9"/>
-              </svg>
-            </div>
-            <!--pnid:sw8ncLKzQObsQPnbcMCtWZ--><!-- 转轮下方：上一首 / 重播 / 循环模式 / 下一首 -->
-            <div data-page-node-id="lkFh2zshKoZjm2PFIYR0zX" class="deck-ctl">
-              <button data-page-node-id="hTjgE161rjkjc4nu5vD5iT" class="dctl" id="btnPrev" title="上一首"><svg data-page-node-id="xe6myQfkZHE2UpB8ivrmtA" fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><polygon data-page-node-id="OI42ngseOSgPr7ms3gBXaD" points="19 20 9 12 19 4 19 20"/><line data-page-node-id="qjsI0qepg4NkPJMGCW3qSx" x1="5" x2="5" y1="19" y2="5"/></svg></button>
-              <button data-page-node-id="yzreuOMYRBjPqfH1LDB8Sy" class="dctl" id="btnReplay" title="重新播放"><svg data-page-node-id="mNhghQ07aPb6lvN64TCeIf" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewBox="0 0 24 24"><path data-page-node-id="xsgQrYcHALXbF0Nb2qvbTI" d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><polyline data-page-node-id="DU1553qt8eKL1XsR7gntKY" points="3 3 3 8 8 8"/></svg></button>
-              <button data-page-node-id="EsGuKpxDhy3mJjdHBvQ5NK" class="dctl accent" id="btnMode" title="循环模式：列表循环/单曲循环/随机"><svg data-page-node-id="CGTj4cJy5WvI7HYNNtugN5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewBox="0 0 24 24"><polyline data-page-node-id="gzslNp3NR7n6mT3Czemg3O" points="17 1 21 5 17 9"/><path data-page-node-id="iVKTu7cMtWd6AdswYNaTHQ" d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline data-page-node-id="L6SugnhRfD8Gw7sr0yzBMp" points="7 23 3 19 7 15"/><path data-page-node-id="J2T29PJGIoZfDGvfhnvbGK" d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></button>
-              <button data-page-node-id="seUPyuZcu5jwHh7N2TViW3" class="dctl" id="btnNext" title="下一首"><svg data-page-node-id="r7BybrpPtgc8H6ljNj2fQP" fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><polygon data-page-node-id="BYicgbjG55Ncr8F3uEEA3a" points="5 4 15 12 5 20 5 4"/><line data-page-node-id="Ed6eGHvnOD6zej9hs52nS7" x1="19" x2="19" y1="5" y2="19"/></svg></button>
-            </div>
-          </div>
-          <div data-page-node-id="A2NlQLKQq4BRAECW4CVf1S" class="speaker"></div>
-        </div>
+    <div class="panel ammo-panel">
+      <div class="label">CANNON</div>
+      <div class="ammo-line">
+        <span class="ammo-mag" id="ammoMag">12</span>
+        <span class="ammo-slash">/</span>
+        <span class="ammo-res" id="ammoRes">72</span>
       </div>
+      <div class="reload-bar" id="reloadBar"><div class="reload-fill" id="reloadFill"></div></div>
+      <div class="ammo-hint" id="ammoHint">R · RELOAD</div>
     </div>
-  </section>
-</main>
-
-<audio data-page-node-id="rYblRkBA5kN79t9GkrGlJZ" id="audio" playsinline preload="metadata" webkit-playsinline></audio>
-<!--pnid:yPJdwmbOo9OYgHyZ7chLHb--><!-- 音效专用元素：走 WebAudio（iOS 后台会挂起），仅开音效时启用 -->
-<audio data-page-node-id="rM8dlfPgFxg0ns8iARMnvT" id="audioFx" playsinline preload="metadata" webkit-playsinline style="display:none"></audio>
-
-<!--pnid:mXnTSqgknMNVutkmeVwi9K--><!-- 内置浏览器提示条：切后台可能被暂停 -->
-<div data-page-node-id="FdBLCOYsSjXzXKYczyVF9x" class="bg-tip" id="bgTip" style="display:none">
-  <span data-page-node-id="4Csd8BXe3E7Okoo1GDHcov"><!--pnid:I5W4fKqfjoNcC4McrkkiHp-->当前在内置浏览器里，切后台可能停止播放。复制链接用 Safari 打开，可锁屏续播并显示灵动岛。</span>
-  <button data-page-node-id="JNVnP9WAnBNsoLsNSzPlzL" id="bgCopy"><!--pnid:baZGDBUGpOCqST2Rfye711-->复制链接</button>
-  <i data-page-node-id="D18CQ6N4Op1CEx4s2Osab5" id="bgClose"><!--pnid:cCEJhAkECdZB2dvWVoOLbp-->✕</i>
-</div>
-
-<!--pnid:BgFsMjmkxToyux5giEDC2q--><!-- 在线歌曲弹窗 -->
-<div data-page-node-id="TWZyUHY1ObaqzVlg8NF8Sj" class="modal" id="onlineModal">
-  <div data-page-node-id="2s18AdoSQihl0ucCS0QlJ4" class="dialog">
-    <div data-page-node-id="Ajz77g775eDQCQepFS4SnQ" class="dlg-head"><h3 data-page-node-id="2ZCv8pfPBXNPmN07kHcw36"><!--pnid:Zv5cLKOM1n8DHIVHh5JXOf-->在线歌曲</h3><button data-page-node-id="H4TT9fmaIBg0FUTuhxm8EM" class="dlg-close" id="mClose"><!--pnid:LOHKBj2M1A1yy3TGMGRFwz-->✕</button></div>
-    <div data-page-node-id="yBt35bELIKnoPtKKe4Mrz1" class="tabs">
-      <button data-page-node-id="ucitJINAhlkwZZk8qsFAGU" class="tab on" data-tab="search"><!--pnid:OQ6YJzqd6dCd1Pg0CxnuA4-->免费曲库搜索</button>
-      <button data-page-node-id="it0llon2bbwnN5ZsK8YOCC" class="tab" data-tab="url"><!--pnid:tm43RRcIoMK7cUHsrf57oe-->粘贴歌曲链接</button>
-      <button data-page-node-id="fsit0oxaMr4L2WFID9XUax" class="tab" data-tab="pan"><!--pnid:XCd99OkVpB5wQlVjj2ekTA-->百度网盘</button>
-    </div>
-    <div data-page-node-id="mu2jLkxFpOOlgknJ2fFdCm" class="dlg-body">
-      <div data-page-node-id="CV1O0o51PCB0yCmUMWFBOG" id="tabSearch">
-        <div data-page-node-id="vQfA2TfMIitWelravGLIBi" class="search-row">
-          <input data-page-node-id="rFEE6fsyMFta1g3pjcQNtb" id="searchInput" placeholder="输入歌名 / 歌手 / 关键词，回车搜索">
-          <button data-page-node-id="DH9vMKDfj59GTohGaKlgWu" class="btn" id="btnSearch"><!--pnid:RmsCtGdtCkkTJGi2oii3lY-->搜索</button>
-        </div>
-        <div data-page-node-id="0jIxZIuxoc3jnvr51p8qbS" class="hint"><!--pnid:5YMSQ41lbKugOmUcbYPxNh-->两个音源同时搜：<b data-page-node-id="JBemfiRdaaoROguoqG6QDm"><!--pnid:NiMkfFPAKGYcLpIbLb7n4P-->Internet Archive</b><!--pnid:d4Utl9zO2qqpZ1Ji1WEhOg--> 的公版/自由许可音频（整张专辑，可听可下载）+ <b data-page-node-id="gEeK53jZcdkGKmjUC0so4k"><!--pnid:DFEvX8xXIMOTeNsRL8IJdF-->iTunes 官方试听</b><!--pnid:SHB6IvhLjk3eR9EUff7GIJ-->（每首 30 秒，中文歌也能搜到）。点击结果即可播放。</div>
-        <div data-page-node-id="xSVAXdQzRj0hPFCLmPKXJs" id="searchResults"></div>
-      </div>
-      <div data-page-node-id="VsRUknO3XPt0lQHtjecers" id="tabUrl" style="display:none">
-        <div data-page-node-id="CfA9CM2rYqnJ1Sgg4XyjjO" class="url-row">
-          <input data-page-node-id="RM4UvDD9lMEuX4ANPpCT6Y" id="urlInput" placeholder="https://example.com/song.mp3">
-          <button data-page-node-id="T64N9pvcZ6ZHbkRhWe6YdM" class="btn" id="btnAddUrl"><!--pnid:UezFw3yt4QJ7SwopYoRxAN-->添加</button>
-        </div>
-        <div data-page-node-id="dp0IQUbOg8rM4mZ6ricwht" class="hint"><!--pnid:ID13ozvreAcqxoONXDGPUN-->粘贴 MP3 / 音频文件的直链即可添加到播放列表。提示：部分网站会阻止跨域播放，直链（.mp3 结尾）成功率最高。</div>
-        <div data-page-node-id="ml9M3BQBt5qM0qarxodpPW" class="url-row" style="margin-top:14px">
-          <input data-page-node-id="KsDe2kRz5lNs23aDrQL2zh" id="lrcInput" placeholder="可选：粘贴 .lrc 歌词文件链接（逐行同步歌词）">
-          <button data-page-node-id="glBaajH6ECQke03oZVfWq1" class="btn" id="btnAddUrl2"><!--pnid:hF8fhFRQZvvqpQe49i9kyP-->添加并关联</button>
-        </div>
-      </div>
-      <div data-page-node-id="jJb1RxQl8JZPtXvk7k7BYS" id="tabPan" style="display:none">
-        <div data-page-node-id="xgce7lBujdPSSrmxti6nSk" class="hint" style="margin-top:0"><!--pnid:3Mi5hDFVHHtdWejg3nbJ6h-->
-          浏览器出于安全限制，<b data-page-node-id="P6oyO47YroLEVOhzY3nUQY"><!--pnid:bfn4rkKNot7N8d1NKjtlTg-->无法直接读取百度网盘里的文件</b><!--pnid:Y8pq2IPBluGHNoXf3Wrg2v-->（需要登录态与防盗链校验）。<br data-page-node-id="q8ded5rggSENDrpyhZRHkd"><!--pnid:xhlNe4gx4aJT2SXxbK3wZf-->
-          可行做法：电脑端安装百度网盘客户端，把歌曲下载 / 同步到本地文件夹（如 <code data-page-node-id="1Sov6FlvJVLkz7sMseuii0" data-pnid-children="4ofi6VzRnCjm5owbU8b5Dd">BaiduNetdiskDownload</code><!--pnid:K2RG7NEXhG3lgZlHHYauui-->），
-          下面选这个文件夹就能一次性导入全部歌曲。
-        </div>
-        <div data-page-node-id="IXJ14mPyuskXoQZLIOtnPp" class="pan-actions">
-          <button data-page-node-id="y29xGEAwXXAUhuvVsPvqwg" class="btn" id="btnPickFolder"><svg data-page-node-id="TzfdguSMiehCCMHh24KAbk" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path data-page-node-id="27cpbmOu5UM3YdtWzkSuGB" d="M3 7.5A2 2 0 0 1 5 5.5h4l2 2.5h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><!--pnid:XTuL54qfzsFnRS03vJV5bs-->选择网盘文件夹导入</button>
-          <button data-page-node-id="tUmnWvpSfIPs1IuaEEKeJJ" class="btn ghost" id="btnOpenPan"><!--pnid:wSNLTsZEhxe0ysXFfw4Op9-->打开网页版百度网盘</button>
-        </div>
-        <div data-page-node-id="NvdxvodSehwBN9S5Wp78hy" class="hint" id="panMsg" style="min-height:18px"></div>
-        <div data-page-node-id="KpqMQSUECSPyPvXrv7VV2Q" class="hint"><!--pnid:B44L6Io2dOO4HlYWDdXlTV-->
-          支持 MP3 / FLAC / M4A / WAV / OGG / AAC / WMA / APE，自动识别歌名歌手，导入后自动播放。<br data-page-node-id="Vk3b1mUoE70uvybqqV3ViT"><!--pnid:WI8uqXTH0wpCs1KKMOoXXs-->
-          同名 <code data-page-node-id="N5OIBPmRTXgxJwyvteg8pM" data-pnid-children="mAtXJcmv7qbpPL5CHCHxf4">.lrc</code><!--pnid:x4Qh7R6VCiorEUz8l83XXZ--> 歌词会随文件夹一起读取并自动配对，不用联网。<br data-page-node-id="Puj3pzO1LSLI2WFV6ZUSDT"><!--pnid:m1F3PmJ5lzPfvjZ6r455MQ-->
-          手机浏览器不支持选文件夹，请先把歌保存到手机，再用首页「打开本地歌曲」。
-        </div>
-      </div>
-    </div>
+  </div>
+  <div class="hintbar">
+    <span class="desktop-hint">MOUSE AIM &nbsp;·&nbsp; CLICK / SPACE FIRE &nbsp;·&nbsp; R RELOAD &nbsp;·&nbsp; P PAUSE &nbsp;·&nbsp; M MUTE</span>
+    <span class="touch-hint">DRAG TO AIM &nbsp;·&nbsp; HOLD TO FIRE</span>
+  </div>
+  <div class="sys">
+    <button id="muteBtn" type="button" aria-pressed="false">SFX ON</button>
+    <button id="pauseBtn" type="button">PAUSE</button>
   </div>
 </div>
 
-<!--pnid:icd0sEW3QArMkkDrteuBdH--><!-- 音响调节弹层（点击 LED 电平灯弹出） -->
-<div data-page-node-id="igPzmtL6oE85GvBeUykGG3" class="modal" id="eqModal">
-  <div data-page-node-id="sbumeYAc2Dhu1cNAsuNyw4" class="dialog eq-dialog">
-    <div data-page-node-id="QJwToanEVA0PI1l93PUqnZ" class="dlg-head"><h3 data-page-node-id="m4FznX4uz1pgqtEhn6ujoK"><!--pnid:8UNhqYH2xYcz7POq0yvTKR-->🔊 音响调节</h3><button data-page-node-id="VVARAjEhdVBZTA2dUwEBCf" class="dlg-close" id="eqClose"><!--pnid:MaE76wPW0FLQUko2Z6PSjV-->✕</button></div>
-    <div data-page-node-id="bwv2r1xX9tVcktgJ1fLdWF" class="dlg-body">
-      <div data-page-node-id="hlNZJ8smte62evxerhbzNc" class="eq-row"><span data-page-node-id="NKIUR1etm8hyBpJjzaPDif" class="lb"><!--pnid:HTYHLaOJWqW8vffTM0VMzE-->音量</span><div data-page-node-id="MPKNcXQnfCZ3W5RLBrC1d1" class="bar" id="barVol"><div data-page-node-id="itlcH610YOXK9L70usAr41" class="bar-fill" id="fillVol"></div></div><span data-page-node-id="kwEIVqMgsVT2vw1eh1ZXvd" class="vv" id="valVol"><!--pnid:T09qtSaxuOjGm3YcNln7sZ-->80</span></div>
-      <div data-page-node-id="QyRLrFYdbho9LdcGuJsBqx" class="eq-row"><span data-page-node-id="oYXLP6VweKpmHeV9fSVPLl" class="lb"><!--pnid:df3h1STfLEiYo7eZoZl7Kf-->低音</span><div data-page-node-id="qwONeA5KjnH092tlYldbpQ" class="bar" id="barBass"><div data-page-node-id="5RQME29rNLeP4PXENlU5kl" class="bar-fill bass" id="fillBass"></div></div><span data-page-node-id="v4YLydROW96MRXZp568Li0" class="vv" id="valBass"><!--pnid:vcMlk6egtK1svSU0QyQHwK-->0</span></div>
-      <div data-page-node-id="h8uUD7f3rOZoMA9QHMdLYj" class="eq-row"><span data-page-node-id="ALCG8W3wnDVWhM5Yfaw9o2" class="lb"><!--pnid:OZrWfwlJIFVW71dvB9nbdD-->高音</span><div data-page-node-id="JTFfuUqaf0AVtpFtIkJiOU" class="bar" id="barTreble"><div data-page-node-id="oK4XrjjTkQ7l9jMCkTdD2P" class="bar-fill treb" id="fillTreble"></div></div><span data-page-node-id="XafjBHZsKpssgzJS3lSTar" class="vv" id="valTreble"><!--pnid:yp3WqJGaAuCnZPl4HIIrc5-->0</span></div>
-      <div data-page-node-id="yGg2AVbYpMtrf5QFxvgUzy" class="eq-presets">
-        <button data-page-node-id="iy3WiYntDDHY0CjO1cYnsv" class="chip on" data-bass="0" data-treb="0"><!--pnid:lXff0JVhArtukKrt9KckxO-->原声</button>
-        <button data-page-node-id="uO3uE5q3jpoHx1P6Neos0H" class="chip" data-bass="3" data-treb="3"><!--pnid:PxEVKbeENVKW1GPRxvsbsk-->流行</button>
-        <button data-page-node-id="L8FVYULiwgnetheCo0KZBo" class="chip" data-bass="5" data-treb="4"><!--pnid:d86DeZih0x9iWi3oQH56J8-->摇滚</button>
-        <button data-page-node-id="xfz7dOOP9gSp8HsPbC9UAb" class="chip" data-bass="-2" data-treb="4"><!--pnid:14zk6CEKCu926dgF6h8qY9-->人声</button>
-        <button data-page-node-id="TIs3G9Si3OeMgNgbLZ1wCg" class="chip" data-bass="8" data-treb="-1"><!--pnid:krmJgvF8mq4QRTwpCS4k4R-->重低音</button>
-      </div>
-      <div data-page-node-id="aHmFwgx4vqJWtZVmHyFkGq" class="hint"><!--pnid:MXtxLfDYgqU6Fx92xzvuTL-->提示：开启音效后音频改走 WebAudio（iOS 切后台会暂停）；把低音/高音都调回 0 会自动恢复后台播放。</div>
-      <div data-page-node-id="1jjqN3YlDmnADTEDXKzgkM" class="hint" id="eqHint"><!--pnid:yMsspNUw3Qop0hty8sNrv0-->低音 / 高音为实时均衡调节（±12dB），拖动即时生效。<br data-page-node-id="tK7m5NeorN295Lnci0WeQb"><!--pnid:arQWF6NhdSBie4USvEndl6-->提示：部分外链音源不支持跨域音频处理；iPhone 上网页音量受系统音量限制。</div>
+<div id="banner" aria-live="polite"></div>
+
+<!-- ================= START ================= -->
+<div id="menu" class="overlay">
+  <div class="card">
+    <div class="eyebrow">SECTOR 7 · SHORE BATTERY</div>
+    <h1 class="title">BEACH<span>HEAD</span></h1>
+    <div class="subtitle">LAST STAND ON THE SANDS</div>
+    <p class="lede">Landing craft are inbound. Sink the boats before they beach, drop the paratroopers before they land, and keep the shore cannon alive. There is no retreat.</p>
+    <div class="controls">
+      <div><kbd>MOUSE</kbd>Aim the cannon</div>
+      <div><kbd>CLICK</kbd>/<kbd>SPACE</kbd>Fire</div>
+      <div><kbd>R</kbd>Reload</div>
+      <div><kbd>P</kbd>/<kbd>ESC</kbd>Pause</div>
     </div>
+    <button id="playBtn" class="btn" type="button">DEPLOY</button>
+    <div class="best">BEST SCORE <b id="bestMenu">0</b></div>
+    <div class="note">Touch: drag to aim, hold to fire.</div>
   </div>
 </div>
 
-<div data-page-node-id="Q4M4pPnqbGqTCZqh5cw9cD" id="dropMask"><!--pnid:bLTZT2fLrra5kvQDN8qwfS-->松开即可添加歌曲 🎶</div>
-<div data-page-node-id="7155qdkbCMHGWagBQYlI8V" class="toast" id="toast"></div>
+<!-- ================= PAUSE ================= -->
+<div id="pause" class="overlay hidden">
+  <div class="card">
+    <div class="eyebrow">SECTOR 7 · SHORE BATTERY</div>
+    <h1 class="title" style="font-size:clamp(30px,7vw,46px)">PAUSED</h1>
+    <p class="lede">The beach holds its breath. Resume when ready.</p>
+    <div class="btn-row">
+      <button id="resumeBtn" class="btn" type="button">RESUME</button>
+      <button id="pauseRestartBtn" class="btn ghost" type="button">RESTART</button>
+    </div>
+    <div class="note">P / ESC resumes · M toggles sound</div>
+  </div>
+</div>
 
-<script data-page-node-id="8d4bln4WbK16xSxT1tgC74" data-pnid-children="H05v9C060tl1JldMuzmFmi">
-/* ================= 状态 ================= */
-const audioMain = document.getElementById('audio');
-const audioFx   = document.getElementById('audioFx');   /* 音效专用：走 WebAudio，iOS 后台会被挂起 */
-let   audio     = audioMain;   /* 当前生效元素：默认直连系统媒体会话，保证灵动岛/后台可播 */
-const AUDIO_ELS = [audioMain, audioFx];
-function onAudio(ev, fn, opt){ AUDIO_ELS.forEach(a=>a.addEventListener(ev, fn, opt)); }
-audio.crossOrigin = 'anonymous';   // 允许 Web Audio 做均衡处理（同源/blob/支持CORS的音源）
-const $ = id => document.getElementById(id);
-let playlist = [];        // {title, artist, url, src:'local'|'url'|'archive', cover, lyrics:{...}, lrcFetched, lrcLines, plain}
-let curIdx = -1;
-let mode = 1;             // 1列表循环 2单曲 3随机
-let lrcLines = [];        // [{t, text}]
+<!-- ================= GAME OVER ================= -->
+<div id="gameover" class="overlay hidden">
+  <div class="card">
+    <div class="eyebrow">SHORE BATTERY LOST</div>
+    <h1 class="title" style="font-size:clamp(34px,8vw,52px)">DEFEAT</h1>
+    <div id="newBest" class="newbest hidden">NEW RECORD</div>
+    <div class="stats">
+      <div class="stat"><div class="k">SCORE</div><div class="v" id="goScore">0</div></div>
+      <div class="stat"><div class="k">WAVE</div><div class="v" id="goWave">1</div></div>
+      <div class="stat"><div class="k">KILLS</div><div class="v" id="goKills">0</div></div>
+    </div>
+    <div class="best">BEST SCORE <b id="bestOver">0</b></div>
+    <div class="btn-row">
+      <button id="againBtn" class="btn" type="button">REDEPLOY</button>
+    </div>
+    <div class="note">Press ENTER to redeploy</div>
+  </div>
+</div>
 
-/* ================= 工具 ================= */
-function toast(msg, ms=2200){
-  const t=$('toast'); t.textContent=msg; t.classList.add('show');
-  clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'), ms);
-}
-function fmt(s){ if(!isFinite(s)) return '0:00'; s=Math.max(0,Math.floor(s));
-  return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
-function guessMeta(name){
-  let n = name.replace(/\.[^.]+$/,'').replace(/_/g,' ').trim();
-  const m = n.match(/^(.+?)\s*[-–—]\s*(.+)$/);
-  if(m) return {artist:m[1].trim(), title:m[2].trim()};
-  return {artist:'', title:n};
-}
-function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+<script>
+'use strict';
 
-/* ================= ID3 标签解析 ================= */
-async function readID3(file){
-  return new Promise(res=>{
-    const rd = new FileReader();
-    rd.onload = e => {
-      try{
-        const dv = new DataView(e.target.result);
-        if(dv.getUint8(0)!==0x49||dv.getUint8(1)!==0x44||dv.getUint8(2)!==0x33) return res({});
-        const major = dv.getUint8(3);
-        const size = ((dv.getUint8(6)&0x7f)<<21)|((dv.getUint8(7)&0x7f)<<14)|((dv.getUint8(8)&0x7f)<<7)|(dv.getUint8(9)&0x7f);
-        let p = 10; const end = Math.min(10+size, dv.byteLength);
-        const out = {};
-        const dec = {0:'latin1',1:'utf-16',2:'utf-16be',3:'utf-8'};
-        while(p+10<=end){
-          const id = String.fromCharCode(dv.getUint8(p),dv.getUint8(p+1),dv.getUint8(p+2),dv.getUint8(p+3));
-          if(!/^[A-Z0-9]{4}$/.test(id)) break;
-          let fs;
-          if(major>=4) fs = ((dv.getUint8(p+4)&0x7f)<<21)|((dv.getUint8(p+5)&0x7f)<<14)|((dv.getUint8(p+6)&0x7f)<<7)|(dv.getUint8(p+7)&0x7f);
-          else fs = dv.getUint32(p+4);
-          if(fs<=0||p+10+fs>end) break;
-          const data = new Uint8Array(e.target.result, p+10, fs);
-          if(id==='TIT2'||id==='TPE1'||id==='TALB'){
-            const enc = data[0]; let txt;
-            try{ txt = new TextDecoder(dec[enc]||'utf-8').decode(data.slice(1)).replace(/\0+$/,'').replace(/^\ufeff/,''); }catch(_){}
-            if(txt && txt.trim()) out[id]=txt.trim();
-          }else if(id==='USLT' && !out.USLT){
-            // 内嵌歌词：编码(1) + 语言(3) + 描述符(0 结尾) + 正文
-            const enc=data[0]; let i=4;
-            if(enc===1||enc===2){
-              while(i+1<data.length && !(data[i]===0&&data[i+1]===0)) i+=2;
-              i+=2;
-            }else{
-              while(i<data.length && data[i]!==0) i++;
-              i++;
-            }
-            try{
-              const txt=new TextDecoder(dec[enc]||'utf-8').decode(data.slice(i)).replace(/\0+$/,'').replace(/^\ufeff/,'');
-              if(txt && txt.trim()) out.USLT=txt.trim();
-            }catch(_){}
-          }else if(id==='APIC' && !out.cover){
-            const enc=data[0]; let i=1;
-            while(i<data.length&&data[i]!==0)i++; const mime=new TextDecoder('latin1').decode(data.slice(1,i))||'image/jpeg';
-            i++; i++;
-            const blob=new Blob([data.slice(i)],{type:mime});
-            out.cover=URL.createObjectURL(blob);
-          }
-          p += 10+fs;
-        }
-        res(out);
-      }catch(_){ res({}); }
-    };
-    rd.readAsArrayBuffer(file.slice(0, 1024*512));
-  });
-}
+/* =====================================================================
+   BEACHHEAD DEFENSE
+   Single-file HTML5 Canvas 2D game. No dependencies, no network.
 
-/* ================= 本地歌曲 ================= */
-$('btnLocal').onclick = ()=>$('fileInput').click();
-$('fileInput').onchange = e => { addFiles([...e.target.files]); e.target.value=''; };
+   Module map
+     CONFIG        — all tunable numbers
+     Utils         — math / random helpers
+     view          — canvas size, DPR, layout, cached gradients
+     Input         — pointer + keyboard state
+     Sfx           — WebAudio synthesized sound
+     game          — global run state
+     FX            — particles, tracers, floating score text
+     Entities      — Boat / Plane / Paratrooper / Soldier / Shell
+     Spawner       — wave manager
+     Combat        — firing, reload, damage, collisions
+     render        — background, entities, HUD-world, reticle
+     UI            — overlays, HUD sync, state transitions
+     loop          — requestAnimationFrame + delta time
+   ===================================================================== */
 
-/* ---------- 路径工具：同目录找歌词用 ---------- */
-const LRC_ONLY_RE = /\.lrc$/i;
-function filePath(f){ return String(f._relPath || f.webkitRelativePath || f.name).replace(/\\/g,'/'); }
-function baseName(p){ return String(p||'').split('/').pop().replace(/\.[^.]+$/,'').trim().toLowerCase(); }
-function dirPath(p){ const s=String(p||''); const i=s.lastIndexOf('/'); return i<0?'':s.slice(0,i).toLowerCase(); }
+/* ============================ CONFIG ============================ */
+const CONFIG = {
+  layout: {
+    horizonRatio: 0.15,        // sky / sea split
+    shoreRatio: 0.60,          // sea / sand split
+    shoreRatioShort: 0.56,     // split used on short screens
+    turretLiftRatio: 0.105,    // turret height above bottom (fraction)
+    turretLiftMin: 76,
+    turretLiftMax: 116
+  },
 
-/* 拖拽时递归取出文件（支持整个文件夹），保留相对路径用于配对歌词 */
-async function filesFromDataTransfer(dt){
-  const items = dt && dt.items ? [...dt.items] : [];
-  const out = [];
-  const walk = async (entry, prefix) => {
-    if(!entry) return;
-    if(entry.isFile){
-      await new Promise(res=>entry.file(f=>{ f._relPath = prefix + f.name; out.push(f); res(); }, ()=>res()));
-    }else if(entry.isDirectory){
-      const reader = entry.createReader();
-      const readBatch = () => new Promise(res=>reader.readEntries(es=>res(es||[]), ()=>res([])));
-      let batch;
-      while((batch = await readBatch()).length){
-        for(const en of batch) await walk(en, prefix + entry.name + '/');
-      }
-    }
-  };
-  for(const it of items){
-    if(it.kind !== 'file') continue;
-    const entry = it.webkitGetAsEntry ? it.webkitGetAsEntry() : null;
-    if(entry){ await walk(entry, ''); }
-    else { const f = it.getAsFile && it.getAsFile(); if(f) out.push(f); }
+  player: {
+    maxHealth: 100,
+    healPerWave: 10
+  },
+
+  weapon: {
+    magSize: 12,
+    startReserve: 72,
+    maxReserve: 168,
+    reservePerWave: 24,
+    fireCooldown: 0.20,        // seconds between shots
+    reloadTime: 1.15,
+    shellSpeed: 1700,          // px / second
+    splashRadius: 54,          // explosion radius in px
+    damageCenter: 2,           // damage near blast core
+    damageEdge: 1,             // damage at blast edge
+    shake: 8,
+    recoilKick: 2.2
+  },
+
+  boat: {
+    hp: 4,
+    speed: 60,                 // px / second toward the beach
+    radius: 34,
+    troopsBase: 3,
+    troopsMax: 7,
+    deployInterval: 0.55,      // seconds between troops on beaching
+    score: 60
+  },
+
+  plane: {
+    hp: 3,
+    speed: 150,
+    radius: 26,
+    dropsBase: 2,
+    dropsMax: 5,
+    dropInterval: 0.95,
+    score: 120
+  },
+
+  para: {
+    hp: 2,
+    radius: 14,
+    fallSpeed: 92,
+    score: 35
+  },
+
+  soldier: {
+    hp: 2,
+    speed: 34,
+    radius: 13,
+    range: 86,                 // stops this far from the turret
+    attackInterval: 1.6,
+    damage: 4,
+    score: 20
+  },
+
+  waves: {
+    intermission: 3.2,
+    bonusBase: 80,
+    boatsBase: 2,
+    boatsPerWave: 1,
+    planeFromWave: 2,
+    planesBase: 1,
+    planesEvery: 3,
+    boatIntervalBase: 2.6,
+    boatIntervalDecay: 0.14,
+    boatIntervalMin: 0.9,
+    planeIntervalBase: 6.5,
+    planeIntervalDecay: 0.35,
+    planeIntervalMin: 2.6,
+    speedPerWave: 0.06,
+    hpPerWave: 0.10
+  },
+
+  limits: {
+    maxParticles: 650,
+    maxEnemies: 55,
+    maxFloaters: 30
   }
-  if(!out.length && dt && dt.files) out.push(...dt.files);
-  return out;
-}
-
-document.addEventListener('dragover', e=>{e.preventDefault(); $('dropMask').style.display='flex';});
-document.addEventListener('dragleave', e=>{ if(e.relatedTarget===null) $('dropMask').style.display='none';});
-document.addEventListener('drop', async e=>{
-  e.preventDefault(); $('dropMask').style.display='none';
-  addFiles(await filesFromDataTransfer(e.dataTransfer));
-});
-
-async function addFiles(files){
-  if(!files.length) return;
-
-  /* 先把这一批里的 .lrc 收集起来：同目录同名优先，其次全局同名 */
-  const lrcByPath = new Map();
-  const lrcByBase = new Map();
-  const audios = [];
-  for(const f of files){
-    if(LRC_ONLY_RE.test(f.name)){
-      let text='';
-      try{ text = await f.text(); }catch(_){ continue; }
-      if(!text || !text.trim()) continue;
-      const p = filePath(f), b = baseName(p);
-      lrcByPath.set(dirPath(p)+'|'+b, text);
-      if(!lrcByBase.has(b)) lrcByBase.set(b, text);
-    }else if(f.type.startsWith('audio') || AUDIO_RE.test(f.name)){
-      audios.push(f);
-    }
-  }
-  if(!audios.length){ toast('没有找到音频文件'); return; }
-
-  const startIdx = playlist.length;   // 记录本批第一首的位置
-  let matched = 0;
-
-  for(const f of audios){
-    const g = guessMeta(f.name);
-    const track = {title:g.title, artist:g.artist, url:URL.createObjectURL(f), src:'local', cover:null, lyrics:null, lrcFetched:false, lrcLines:null, plain:null, lrcSource:null};
-    const id3 = await readID3(f);
-    if(id3.TIT2) track.title=id3.TIT2;
-    if(id3.TPE1) track.artist=id3.TPE1;
-    if(id3.cover){ track.cover=id3.cover; }
-
-    /* ① 歌曲所在目录里的同名 .lrc —— 最优先 */
-    const p = filePath(f);
-    const localLrc = lrcByPath.get(dirPath(p)+'|'+baseName(p)) || lrcByBase.get(baseName(p));
-    if(localLrc){
-      const lines = parseLRC(localLrc);
-      if(lines){ track.lrcLines = lines; track.lrcFetched = true; track.lrcSource='file'; matched++; }
-      else { track.plain = localLrc; track.lrcSource='file'; }
-    }
-
-    /* ② 目录里没有歌词，再用音频内嵌的 */
-    if(!track.lrcLines && id3.USLT){
-      const lines = parseLRC(id3.USLT);
-      if(lines){ track.lrcLines = lines; track.lrcFetched = true; track.lrcSource='id3'; }
-      else if(!track.plain){ track.plain = id3.USLT; track.lrcSource='id3'; }
-    }
-
-    playlist.push(track);
-  }
-  renderList();
-  toast(matched ? ('已添加 '+audios.length+' 首 · 匹配 '+matched+' 个本地歌词') : ('已添加 '+audios.length+' 首歌曲'));
-  playTrack(startIdx);   // 添加后自动播放第一首新歌
-}
-
-/* ================= 在线歌曲 ================= */
-$('btnOnline').onclick = ()=>$('onlineModal').classList.add('show');
-$('mClose').onclick = ()=>$('onlineModal').classList.remove('show');
-$('onlineModal').addEventListener('click', e=>{ if(e.target===$('onlineModal')) $('onlineModal').classList.remove('show'); });
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
-  b.classList.add('on');
-  const panes={search:'tabSearch', url:'tabUrl', pan:'tabPan'};
-  Object.keys(panes).forEach(k=>$(panes[k]).style.display = b.dataset.tab===k?'':'none');
-});
-
-/* ---------- 百度网盘：从本地同步目录批量导入 ---------- */
-const AUDIO_RE = /\.(mp3|flac|m4a|wav|ogg|oga|aac|wma|ape|opus)$/i;
-const MAX_FOLDER_FILES = 200;
-
-$('btnOpenPan').onclick = ()=>window.open('https://pan.baidu.com/','_blank','noopener');
-
-async function scanAudioDir(handle, out, depth, prefix){
-  prefix = prefix || '';
-  if(out.length>=MAX_FOLDER_FILES) return;
-  for await (const entry of handle.values()){
-    if(out.length>=MAX_FOLDER_FILES) return;
-    if(entry.kind==='file'){
-      /* 音频和同名歌词一起收集，后面按目录配对 */
-      if(AUDIO_RE.test(entry.name) || LRC_ONLY_RE.test(entry.name)){
-        try{ const f=await entry.getFile(); f._relPath = prefix + f.name; out.push(f); }catch(_){}
-      }
-    }else if(entry.kind==='directory' && depth<2){
-      await scanAudioDir(entry, out, depth+1, prefix + entry.name + '/');
-    }
-  }
-}
-function pickFolderInput(){
-  return new Promise(resolve=>{
-    const inp=document.createElement('input');
-    inp.type='file'; inp.multiple=true; inp.webkitdirectory=true; inp.style.display='none';
-    inp.addEventListener('change', ()=>{ const f=Array.from(inp.files||[]); inp.remove(); resolve(f); });
-    document.body.appendChild(inp);
-    inp.click();
-  });
-}
-
-$('btnPickFolder').onclick = async ()=>{
-  const msg=$('panMsg');
-  const say=(t,c)=>{ msg.style.color=c||'var(--sub)'; msg.textContent=t; };
-  let files=[];
-  try{
-    if(window.showDirectoryPicker){
-      const dir = await window.showDirectoryPicker({mode:'read'});
-      say('正在扫描文件夹…');
-      await scanAudioDir(dir, files, 0);
-    }else if('webkitdirectory' in document.createElement('input')){
-      say('请选择网盘文件夹…');
-      const all = await pickFolderInput();
-      files = all.filter(f=>AUDIO_RE.test(f.name) || LRC_ONLY_RE.test(f.name));
-    }else{
-      say('当前浏览器不支持选择文件夹，请用电脑版 Chrome / Edge；手机请先把歌保存到本地，再用「打开本地歌曲」','#ff8b8b');
-      return;
-    }
-  }catch(e){
-    if(e && e.name==='AbortError'){ say(''); return; }
-    say('打开文件夹失败：'+((e && e.message) || e), '#ff8b8b');
-    return;
-  }
-  if(!files.length){ say('这个文件夹（含两层子目录）里没找到音频文件','#ff8b8b'); return; }
-  const take = files.slice(0, MAX_FOLDER_FILES);
-  say('找到 '+files.length+' 首'+(files.length>MAX_FOLDER_FILES?('，先导入前 '+MAX_FOLDER_FILES+' 首'):'')+'，正在导入…');
-  $('onlineModal').classList.remove('show');
-  await addFiles(take);
 };
 
-$('btnAddUrl').onclick = ()=>{
-  const u=$('urlInput').value.trim(); if(!u) return;
-  const g = guessMeta(decodeURIComponent(u.split('/').pop().split('?')[0]));
-  playlist.push({title:g.title, artist:g.artist, url:u, src:'url', cover:null, lyrics:null, lrcFetched:false, lrcLines:null, plain:null});
-  renderList(); $('urlInput').value=''; $('onlineModal').classList.remove('show');
-  toast('已添加链接歌曲'); playTrack(playlist.length-1);
+/* ============================ UTILS ============================ */
+const TAU = Math.PI * 2;
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const rand = (a, b) => a + Math.random() * (b - a);
+const randInt = (a, b) => Math.floor(rand(a, b + 1));
+const lerp = (a, b, t) => a + (b - a) * t;
+const dist = (ax, ay, bx, by) => Math.hypot(bx - ax, by - ay);
+
+function segCircle(ax, ay, bx, by, cx, cy, r) {
+  // shortest distance from circle center to segment AB
+  const abx = bx - ax, aby = by - ay;
+  const acx = cx - ax, acy = cy - ay;
+  const len2 = abx * abx + aby * aby;
+  let t = len2 > 0 ? (acx * abx + acy * aby) / len2 : 0;
+  t = clamp(t, 0, 1);
+  const px = ax + abx * t, py = ay + aby * t;
+  return dist(px, py, cx, cy) <= r;
+}
+
+/* ============================ DOM ============================ */
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d', { alpha: false });
+const $ = (id) => document.getElementById(id);
+
+const dom = {
+  hud: $('hud'),
+  healthPanel: $('healthPanel'),
+  healthFill: $('healthFill'),
+  healthNum: $('healthNum'),
+  waveNum: $('waveNum'),
+  scoreNum: $('scoreNum'),
+  ammoMag: $('ammoMag'),
+  ammoRes: $('ammoRes'),
+  reloadBar: $('reloadBar'),
+  reloadFill: $('reloadFill'),
+  ammoHint: $('ammoHint'),
+  banner: $('banner'),
+  menu: $('menu'),
+  pause: $('pause'),
+  gameover: $('gameover'),
+  bestMenu: $('bestMenu'),
+  bestOver: $('bestOver'),
+  goScore: $('goScore'),
+  goWave: $('goWave'),
+  goKills: $('goKills'),
+  newBest: $('newBest'),
+  muteBtn: $('muteBtn'),
+  pauseBtn: $('pauseBtn')
 };
-$('btnAddUrl2').onclick = async ()=>{
-  const u=$('urlInput').value.trim(), l=$('lrcInput').value.trim();
-  if(!u) return toast('请填写歌曲链接');
-  const g = guessMeta(decodeURIComponent(u.split('/').pop().split('?')[0]));
-  const t = {title:g.title, artist:g.artist, url:u, src:'url', cover:null, lyrics:null, lrcFetched:false, lrcLines:null, plain:null};
-  playlist.push(t); renderList(); $('urlInput').value=''; $('lrcInput').value=''; $('onlineModal').classList.remove('show');
-  if(l){ try{ t.lrcLines = parseLRC(await (await fetch(l)).text()); showLyrics(); }catch(_){ toast('歌词加载失败，将尝试联网搜索'); } }
-  toast('已添加'); playTrack(playlist.length-1);
+const overlays = { menu: dom.menu, pause: dom.pause, gameover: dom.gameover };
+
+/* ============================ VIEW ============================ */
+const view = {
+  w: 0, h: 0, dpr: 1,
+  horizonY: 0, shoreY: 0,
+  turret: { x: 0, y: 0 },
+  skyGrad: null, seaGrad: null, beachGrad: null,
+  vignette: null, healthVignette: null,
+  dots: [], clouds: [], sparkles: []
 };
 
-/* ===== 免费曲库搜索：Internet Archive（公版曲库）+ iTunes（官方试听） ===== */
-$('btnSearch').onclick = doSearch;
-$('searchInput').addEventListener('keydown', e=>{ if(e.key==='Enter') doSearch(); });
+function resize() {
+  view.dpr = Math.min(window.devicePixelRatio || 1, 2);
+  view.w = Math.max(320, window.innerWidth);
+  view.h = Math.max(320, window.innerHeight);
 
-let searchSeq = 0;
-function secHead(text, sub){
-  const h=document.createElement('div'); h.className='res-sec';
-  h.innerHTML='<span>'+esc(text)+'</span>'+(sub?'<em>'+esc(sub)+'</em>':'');
-  return h;
-}
-function resRow(t, a, badge){
-  const div=document.createElement('div'); div.className='res-item';
-  div.innerHTML='<div class="t">'+esc(t)+(badge?'<i class="res-badge">'+esc(badge)+'</i>':'')+'</div>'
-    +'<div class="a">'+esc(a)+'</div>';
-  return div;
-}
+  canvas.width = Math.round(view.w * view.dpr);
+  canvas.height = Math.round(view.h * view.dpr);
+  canvas.style.width = view.w + 'px';
+  canvas.style.height = view.h + 'px';
+  ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
 
-async function doSearch(){
-  const q=$('searchInput').value.trim(); if(!q) return;
-  const box=$('searchResults');
-  const seq=++searchSeq;
-  box.innerHTML='<div class="loading"><span class="spin"></span>搜索中…</div>';
+  const short = view.h < 560;
+  view.horizonY = Math.round(view.h * (short ? 0.16 : CONFIG.layout.horizonRatio));
+  view.shoreY = Math.round(view.h * (short ? CONFIG.layout.shoreRatioShort : CONFIG.layout.shoreRatio));
+  view.turret.x = view.w / 2;
+  view.turret.y = Math.round(view.h - clamp(view.h * CONFIG.layout.turretLiftRatio, CONFIG.layout.turretLiftMin, CONFIG.layout.turretLiftMax));
+  view.turret.scale = clamp(view.w / 1000, 0.95, 1.35);
 
-  /* 两个源并行：谁先有结果都不会被另一个拖住 */
-  const [ia, it] = await Promise.all([
-    searchArchive(q).catch(()=>({docs:[], blocked:true})),
-    searchItunes(q).catch(()=>null)
-  ]);
-  if(seq!==searchSeq) return;
+  buildViewAssets();
 
-  box.innerHTML='';
-  let shown=0;
-
-  if(ia.docs.length){
-    box.appendChild(secHead('Internet Archive 曲库', '公版 / 自由许可 · 点击展开曲目'));
-    ia.docs.forEach(doc=>{
-      const creator=Array.isArray(doc.creator)?doc.creator[0]:doc.creator;
-      const div=resRow(doc.title||doc.identifier, creator||'Internet Archive',
-        doc.year?('专辑 · '+doc.year):'专辑');
-      div.onclick=()=>loadArchiveItem(doc.identifier);
-      box.appendChild(div);
-    });
-    shown+=ia.docs.length;
-  }
-
-  if(it && it.length){
-    box.appendChild(secHead('iTunes 在线试听', '点击即播 · 每首 30 秒片段'));
-    it.forEach(x=>{
-      const div=resRow(x.title, (x.artist||'未知歌手')+(x.album?' · '+x.album:''), '试听');
-      div.onclick=()=>{
-        playlist.push({title:x.title, artist:x.artist, url:x.url, src:'itunes',
-          cover:x.cover||null, lyrics:null, lrcFetched:false, lrcLines:null, plain:null});
-        renderList();
-        $('onlineModal').classList.remove('show');
-        playTrack(playlist.length-1);
-        toast('试听片段 · 30 秒');
-      };
-      box.appendChild(div);
-    });
-    shown+=it.length;
-  }
-
-  if(!shown){
-    let msg='没有找到结果，换个关键词试试';
-    if(ia.blocked && it===null) msg='两个音源都连不上，请检查网络（archive.org 在国内常被屏蔽）';
-    else if(ia.blocked) msg='archive.org 连不上（当前网络可能屏蔽），左侧只剩 iTunes 试听；可换英文关键词或换网络再搜';
-    else if(it===null) msg='iTunes 试听接口异常，仅显示曲库结果';
-    box.innerHTML='<div class="loading" style="line-height:1.7">'+esc(msg)+'</div>';
-  }
+  // keep the reticle reachable after rotation / resize
+  input.aim.x = clamp(input.aim.x || view.w / 2, 0, view.w);
+  input.aim.y = clamp(input.aim.y || view.h * 0.3, 0, view.h);
 }
 
-/* 源 A：Internet Archive，三级降级查询，逐级放宽 */
-async function searchArchive(q){
-  const mk=qq=>'https://archive.org/advancedsearch.php?q='+encodeURIComponent(qq)
-    +'&fl[]=identifier&fl[]=title&fl[]=creator&fl[]=year&rows=12&page=1&output=json&sort[]=downloads+desc';
-  const tries=[
-    '(title:("'+q+'") OR creator:("'+q+'")) AND mediatype:(audio)',
-    '"'+q+'" AND mediatype:(audio)',
-    q+' AND mediatype:(audio)'
-  ];
-  let fails=0;
-  for(const t of tries){
-    try{
-      const r=await fetchTimeout(mk(t), 8000);
-      if(!r.ok){ fails++; continue; }
-      const d=await r.json();
-      const docs=(d.response&&d.response.docs)||[];
-      if(docs.length) return {docs, blocked:false};
-    }catch(_){ fails++; }
-  }
-  return {docs:[], blocked:fails===tries.length};
-}
+function buildViewAssets() {
+  const w = view.w, h = view.h;
 
-/* 源 B：iTunes Search（官方试听片段，中文关键词也能搜到） */
-async function searchItunes(q){
-  const url='https://itunes.apple.com/search?media=music&entity=song&limit=20&term='+encodeURIComponent(q);
-  const r=await fetchTimeout(url, 9000);
-  if(!r.ok) throw new Error('itunes '+r.status);
-  const d=await r.json();
-  return (d.results||[]).filter(x=>x.previewUrl).map(x=>({
-    title:x.trackName||'', artist:x.artistName||'', album:x.collectionName||'',
-    url:x.previewUrl, cover:(x.artworkUrl100||'').replace('100x100bb','300x300bb')
+  const sky = ctx.createLinearGradient(0, 0, 0, view.horizonY);
+  sky.addColorStop(0, '#07131f');
+  sky.addColorStop(0.5, '#1d3a52');
+  sky.addColorStop(0.82, '#5b6470');
+  sky.addColorStop(1, '#d08a5c');
+  view.skyGrad = sky;
+
+  const sea = ctx.createLinearGradient(0, view.horizonY, 0, view.shoreY);
+  sea.addColorStop(0, '#1a4353');
+  sea.addColorStop(0.45, '#103646');
+  sea.addColorStop(1, '#09232f');
+  view.seaGrad = sea;
+
+  const beach = ctx.createLinearGradient(0, view.shoreY, 0, h);
+  beach.addColorStop(0, '#c9aa7b');
+  beach.addColorStop(0.35, '#b6966a');
+  beach.addColorStop(1, '#8b704d');
+  view.beachGrad = beach;
+
+  const vg = ctx.createRadialGradient(w / 2, h * 0.48, Math.min(w, h) * 0.34, w / 2, h * 0.5, Math.max(w, h) * 0.76);
+  vg.addColorStop(0, 'rgba(0,0,0,0)');
+  vg.addColorStop(0.72, 'rgba(2,8,12,.18)');
+  vg.addColorStop(1, 'rgba(2,8,12,.6)');
+  view.vignette = vg;
+
+  const hv = ctx.createRadialGradient(w / 2, h * 0.5, Math.min(w, h) * 0.28, w / 2, h * 0.5, Math.max(w, h) * 0.68);
+  hv.addColorStop(0, 'rgba(140,0,0,0)');
+  hv.addColorStop(1, 'rgba(180,24,10,.5)');
+  view.healthVignette = hv;
+
+  view.dots = Array.from({ length: 95 }, () => ({
+    nx: Math.random(), ny: Math.random(),
+    r: rand(0.5, 1.9), a: rand(0.04, 0.14)
+  }));
+
+  view.clouds = Array.from({ length: 4 }, () => ({
+    nx: Math.random(),
+    y: view.horizonY * rand(0.18, 0.62),
+    s: rand(0.55, 1.15),
+    sp: rand(3, 9)
+  }));
+
+  view.sparkles = Array.from({ length: 24 }, () => ({
+    nx: Math.random(), ny: Math.random(), ph: rand(0, TAU)
   }));
 }
 
-/* 展开 Internet Archive 专辑曲目 */
-async function loadArchiveItem(id){
-  const box=$('searchResults');
-  box.innerHTML='<div class="loading"><span class="spin"></span>加载曲目…</div>';
-  let meta;
-  try{
-    const r=await fetchTimeout('https://archive.org/metadata/'+id, 10000);
-    if(!r.ok) throw new Error('http '+r.status);
-    meta=await r.json();
-  }catch(_){
-    box.innerHTML='<div class="loading" style="line-height:1.7">这张专辑读取失败（archive.org 连接中断）<br>换一张试试，或改用 iTunes 试听</div>';
-    return;
-  }
-  const files=(meta.files||[]).filter(f=>/\.mp3$/i.test(f.name));
-  const title=(meta.metadata&&meta.metadata.title)||id;
-  if(!files.length){
-    box.innerHTML='<div class="loading">该专辑没有 MP3 文件</div>';
-    return;
-  }
-  const coverUrl='https://archive.org/services/img/'+id;
-  box.innerHTML='';
-  box.appendChild(secHead(title, '共 '+files.length+' 首 · 点击播放'));
-  files.forEach(f=>{
-    const g=guessMeta(f.name);
-    const div=resRow(g.title, g.artist||title, '');
-    div.onclick=()=>{
-      playlist.push({title:g.title, artist:g.artist||title,
-        url:'https://archive.org/download/'+id+'/'+encodeURIComponent(f.name),
-        src:'archive', cover:coverUrl, lyrics:null, lrcFetched:false, lrcLines:null, plain:null});
-      renderList();
-      $('onlineModal').classList.remove('show');
-      playTrack(playlist.length-1);
-    };
-    box.appendChild(div);
-  });
-}
-
-/* ================= 播放列表（默认隐藏） ================= */
-function renderList(){
-  const box=$('songList');
-  $('listTitle').textContent='播放列表（'+playlist.length+'）';
-  if(!playlist.length){ box.innerHTML='<div class="empty" id="listEmpty"><div class="big">🎧</div>还没有歌曲<br>拖入音频文件或点击右上角添加</div>'; return; }
-  box.innerHTML='';
-  playlist.forEach((t,i)=>{
-    const div=document.createElement('div');
-    div.className='song'+(i===curIdx?' active':'');
-    const covHtml = t.cover?'<img src="'+esc(t.cover)+'" onerror="this.remove()">':'♪';
-    div.innerHTML='<div class="cov">'+covHtml+'</div><div class="meta"><div class="t">'+esc(t.title)+'</div><div class="a">'+esc(t.artist||'未知歌手')+'</div></div><span class="tag">'+(t.src==='local'?'本地':t.src==='archive'?'免费曲库':'在线')+'</span><button class="del" title="移除">✕</button>';
-    div.querySelector('.del').onclick = e=>{ e.stopPropagation();
-      if(i===curIdx){ audio.pause(); curIdx=-1; }
-      if(t.url.startsWith('blob:')) URL.revokeObjectURL(t.url);
-      playlist.splice(i,1); if(curIdx>i) curIdx--; renderList(); if(curIdx<0&&playlist.length){ playTrack(0); } else renderNow(); };
-    div.onclick = ()=>{ playTrack(i); if(listOpen) closeList(); };
-    box.appendChild(div);
-  });
-}
-$('btnClear').onclick = ()=>{ if(!playlist.length) return;
-  if(!confirm('清空整个播放列表？')) return;
-  audio.pause(); playlist.forEach(t=>t.url.startsWith('blob:')&&URL.revokeObjectURL(t.url));
-  playlist=[]; curIdx=-1; lrcLines=[]; renderList(); renderNow(); showLyrics(); };
-
-/* 播放列表抽屉：点击按钮滑出弹层，不挤压机身 */
-let listOpen = false;
-function applyListOpen(){
-  $('listPane').classList.toggle('open', listOpen);
-  $('listMask').classList.toggle('show', listOpen);
-}
-function closeList(){ listOpen=false; applyListOpen(); }
-$('btnListShow').onclick = ()=>{ listOpen = true; applyListOpen(); };
-$('btnListClose').onclick = e=>{ e.stopPropagation(); closeList(); };
-$('listMask').onclick = closeList;
-applyListOpen();
-
-/* ================= 播放核心 ================= */
-function playTrack(i){
-  if(i<0||i>=playlist.length) return;
-  curIdx=i;
-  const t=playlist[i];
-  audio.src=t.url;
-  audio.play().catch(()=>{});
-  renderNow(); renderList();
-  syncMediaSession(true);   // 锁屏/通知栏立即换成本曲
-  loadLyrics(t);
-}
-function renderNow(){
-  const t = playlist[curIdx];
-  if(!t){ $('tapeLabel').textContent='NO TAPE'; return; }
-  $('tapeLabel').textContent = (t.artist?t.artist+' - ':'') + t.title;
-}
-$('btnPower').onclick = ()=>{
-  if(!playlist.length) return toast('请先添加歌曲');
-  if(curIdx<0) return playTrack(0);
-  audio.paused?audio.play():audio.pause();
+/* ============================ INPUT ============================ */
+const input = {
+  aim: { x: 0, y: 0 },
+  mouseDown: false,
+  keyDown: false,
+  hasPointer: false,
+  isTouch: false
 };
-$('btnPrev').onclick = ()=>playTrack(mode===3?randIdx():curIdx-1<0?playlist.length-1:curIdx-1);
-$('btnNext').onclick = ()=>playTrack(mode===3?randIdx():curIdx+1>=playlist.length?0:curIdx+1);
-$('btnReplay').onclick = ()=>{
-  if(curIdx<0) return toast('请先播放歌曲');
-  audio.currentTime=0; audio.play();
-};
-function randIdx(){ return Math.floor(Math.random()*playlist.length); }
-const ICON_REPEAT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>';
-const ICON_REPEAT1='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/><path d="M11 10h1v4"/></svg>';
-const ICON_SHUFFLE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 14 4 4-4 4"/><path d="m18 2 4 4-4 4"/><path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22"/><path d="M2 6h1.972a4 4 0 0 1 3.6 2.2"/><path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45"/></svg>';
-$('btnMode').onclick = ()=>{
-  mode = mode%3+1;
-  $('btnMode').innerHTML = mode===1?ICON_REPEAT:mode===2?ICON_REPEAT1:ICON_SHUFFLE;
-  toast(mode===1?'列表循环':mode===2?'单曲循环':'随机播放',1200);
-};
-onAudio('play', ()=>setPlaying(true));
-onAudio('pause',()=>setPlaying(false));
-onAudio('ended', ()=>{
-  if(mode===2){ audio.currentTime=0; audio.play(); return; }
-  playTrack(mode===3?randIdx():curIdx+1>=playlist.length?0:curIdx+1);
-});
-onAudio('timeupdate', ()=>{
-  $('tCur').textContent=fmt(audio.currentTime);
-  if(isFinite(audio.duration)&&audio.duration>0){
-    $('tDur').textContent=fmt(audio.duration);
-    setSeekUI(audio.currentTime/audio.duration);
-    syncLrc(audio.currentTime);
-  }
-  updatePositionState();
-});
-onAudio('loadedmetadata', ()=>{ $('tDur').textContent=fmt(audio.duration); updatePositionState(true); });
-/* ===== 自定义进度条：拖动调进度，单击 = 播放/停止 ===== */
-const seekBar=$('seekBar'), seekFill=$('seekFill');
-function setSeekUI(ratio){ seekFill.style.width=(Math.max(0,Math.min(1,ratio||0))*100)+'%'; }
-let seekDragging=false, seekDownX=0;
-function seekRatio(e){
-  const r=seekBar.getBoundingClientRect();
-  return Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));
-}
-seekBar.addEventListener('pointerdown', e=>{
-  seekDragging=true; seekDownX=e.clientX; seekBar.setPointerCapture(e.pointerId);
-  if(isFinite(audio.duration)&&audio.duration>0){ audio.currentTime=seekRatio(e)*audio.duration; setSeekUI(seekRatio(e)); }
-});
-seekBar.addEventListener('pointermove', e=>{
-  if(!seekDragging) return;
-  if(isFinite(audio.duration)&&audio.duration>0){ audio.currentTime=seekRatio(e)*audio.duration; setSeekUI(seekRatio(e)); }
-});
-seekBar.addEventListener('pointerup', e=>{
-  seekDragging=false;
-  if(Math.abs(e.clientX-seekDownX)<6){          // 未拖动 = 单击
-    if(!playlist.length||curIdx<0) return toast('请先添加歌曲');
-    audio.paused?audio.play():audio.pause();
-  }
-});
-audioMain.volume=.8; audioFx.volume=.8;
 
-document.addEventListener('keydown', e=>{
-  if(e.key==='Escape' && listOpen){ closeList(); return; }
-  if(e.target.tagName==='INPUT') return;
-  if(e.code==='Space'){ e.preventDefault(); $('btnPower').click(); }
-  if(e.code==='ArrowLeft') audio.currentTime=Math.max(0,audio.currentTime-5);
-  if(e.code==='ArrowRight') audio.currentTime=Math.min(audio.duration||0,audio.currentTime+5);
-});
-
-/* ============ 后台播放：系统媒体中心 / 锁屏 / 通知栏控制 ============
-   页面退到后台时 <audio> 由浏览器继续播放，这里接管系统级控制：
-   播放/暂停、上一首/下一首、快进退、拖动进度、锁屏显示封面与进度。 */
-const MS = ('mediaSession' in navigator) ? navigator.mediaSession : null;
-let lastPosPush = 0;
-function msArtwork(t){
-  if(!t || !t.cover) return [];
-  const src=t.cover;
-  return [{src, sizes:'512x512', type:'image/jpeg'},
-          {src, sizes:'192x192', type:'image/jpeg'}];
-}
-function updatePositionState(force){
-  if(!MS || typeof MS.setPositionState!=='function') return;
-  const now=Date.now();
-  if(!force && now-lastPosPush<1000) return;   // 系统只接受低频更新
-  lastPosPush=now;
-  try{
-    const d=(isFinite(audio.duration)&&audio.duration>0)?audio.duration:0;
-    if(d) MS.setPositionState({duration:d, position:Math.max(0,Math.min(audio.currentTime||0,d)), playbackRate:1});
-  }catch(_){}
-}
-function syncMediaSession(force){
-  if(!MS) return;
-  if(force!==false){
-    const t=playlist[curIdx];
-    try{
-      MS.metadata = t ? new MediaMetadata({
-        title:t.title||'未知曲目', artist:t.artist||'云音卡带机', album:'云音卡带机',
-        artwork:msArtwork(t)
-      }) : null;
-    }catch(_){}
-  }
-  try{ MS.playbackState = audio.paused ? 'paused' : 'playing'; }catch(_){}
-  updatePositionState(force===true);
-}
-if(MS){
-  const set=(a,h)=>{ try{ MS.setActionHandler(a,h); }catch(_){} };
-  set('play',       ()=>audio.play().catch(()=>{}));
-  set('pause',      ()=>audio.pause());
-  set('previoustrack',()=>playTrack(mode===3?randIdx():curIdx-1<0?playlist.length-1:curIdx-1));
-  set('nexttrack',  ()=>playTrack(mode===3?randIdx():curIdx+1>=playlist.length?0:curIdx+1));
-  set('seekbackward',d=>{ audio.currentTime=Math.max(0,(audio.currentTime||0)-(d.seekOffset||10)); updatePositionState(true); });
-  set('seekforward', d=>{ audio.currentTime=Math.min(audio.duration||0,(audio.currentTime||0)+(d.seekOffset||10)); updatePositionState(true); });
-  set('seekto',     d=>{ if(d.seekTime!=null){ audio.currentTime=d.seekTime; updatePositionState(true); } });
-  set('stop',       ()=>{ audio.pause(); audio.currentTime=0; });
-  syncMediaSession(true);
-/* 切回前台时刷新一次状态，不触碰播放本身 */
-  document.addEventListener('visibilitychange', ()=>{
-    if(!document.hidden && !audio.paused) syncMediaSession(true);
-  });
+function updateAimFromEvent(e) {
+  const rect = canvas.getBoundingClientRect();
+  input.aim.x = clamp(e.clientX - rect.left, 0, view.w);
+  input.aim.y = clamp(e.clientY - rect.top, 0, view.h);
+  input.hasPointer = true;
+  if (e.pointerType === 'touch') input.isTouch = true;
 }
 
-/* 后台被系统/浏览器暂停时，回到前台自动续播 */
-let bgShouldPlay = false;
-document.addEventListener('visibilitychange', ()=>{
-  if(document.hidden){
-    bgShouldPlay = !audio.paused && curIdx>=0;
-  }else if(bgShouldPlay && audio.paused && curIdx>=0){
-    audio.play().catch(()=>{});
-    bgShouldPlay = false;
+canvas.addEventListener('pointerdown', (e) => {
+  if (game.state !== 'playing') return;
+  updateAimFromEvent(e);
+  input.mouseDown = true;
+  tryFire();
+  if (canvas.setPointerCapture) {
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
   }
-});
+  e.preventDefault();
+}, { passive: false });
 
-/* 内置浏览器检测与提示（微信 / 各 App WebView 切后台会杀音频） */
-(function(){
-  const ua = navigator.userAgent;
-  const inApp = /MicroMessenger|WeChat|WXWork|Qianniu|AlipayClient|DingTalk|Feishu|Lark|HeyTapBrowser|MQQBrowser\/.*QQ|workbuddy|wkbrowser/i.test(ua)
-    || /\bBV\//.test(ua);   /* 常见 App 内嵌内核标识 */
-  if(!inApp) return;
-  try{ if(localStorage.getItem('yy_bg_tip')==='1') return; }catch(_){}
-  const tip = $('bgTip');
-  tip.style.display = 'flex';
-  $('bgCopy').onclick = ()=>{
-    const done = ()=>toast('链接已复制，粘贴到 Safari 打开');
-    if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(location.href).then(done).catch(()=>toast('复制失败，请手动复制地址栏链接'));
-    }else{
-      const i=document.createElement('input'); i.value=location.href; document.body.appendChild(i);
-      i.select(); document.execCommand('copy'); i.remove(); done();
+canvas.addEventListener('pointermove', (e) => {
+  updateAimFromEvent(e);
+  if (e.pointerType === 'touch' && input.mouseDown) e.preventDefault();
+}, { passive: false });
+
+const releaseFire = () => { input.mouseDown = false; };
+window.addEventListener('pointerup', releaseFire);
+window.addEventListener('pointercancel', releaseFire);
+canvas.addEventListener('pointerleave', () => {
+  if (!input.mouseDown) input.hasPointer = false;
+});
+canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+/* ============================ SOUND ============================ */
+const Sfx = {
+  ctx: null,
+  master: null,
+  noise: null,
+  muted: false,
+
+  init() {
+    if (this.ctx) {
+      if (this.ctx.state === 'suspended') this.ctx.resume();
+      return;
     }
-  };
-  $('bgClose').onclick = ()=>{
-    tip.style.display = 'none';
-    try{ localStorage.setItem('yy_bg_tip','1'); }catch(_){}
-  };
-})();
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    this.ctx = new AC();
+    this.master = this.ctx.createGain();
+    this.master.gain.value = this.muted ? 0 : 0.5;
+    this.master.connect(this.ctx.destination);
 
-/* ================= 录音机动画（LED + 磁带轮） ================= */
-const SEG_ROWS = 7, SEG_COLS = 14;
-const vu = $('vu');
-const segCells = [];
-for(let c=0;c<SEG_COLS;c++){
-  const seg=document.createElement('div'); seg.className='seg';
-  const cells=[];
-  for(let r=0;r<SEG_ROWS;r++){
-    const i=document.createElement('i'); seg.appendChild(i); cells.push(i);
+    const len = Math.floor(this.ctx.sampleRate);
+    const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    this.noise = buf;
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+  },
+
+  setMuted(m) {
+    this.muted = m;
+    if (this.master) this.master.gain.value = m ? 0 : 0.5;
+  },
+
+  tone(freq, dur, type, vol, slideTo, delay) {
+    if (!this.ctx || this.muted) return;
+    const t0 = this.ctx.currentTime + (delay || 0);
+    const o = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freq, t0);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t0 + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g);
+    g.connect(this.master);
+    o.start(t0);
+    o.stop(t0 + dur + 0.05);
+  },
+
+  noiseBurst(dur, vol, filterType, freq, q, delay, slideTo) {
+    if (!this.ctx || this.muted || !this.noise) return;
+    const t0 = this.ctx.currentTime + (delay || 0);
+    const src = this.ctx.createBufferSource();
+    src.buffer = this.noise;
+    const f = this.ctx.createBiquadFilter();
+    f.type = filterType || 'lowpass';
+    f.frequency.setValueAtTime(freq, t0);
+    if (slideTo) f.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), t0 + dur);
+    f.Q.value = q || 1;
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    src.connect(f);
+    f.connect(g);
+    g.connect(this.master);
+    src.start(t0);
+    src.stop(t0 + dur + 0.03);
+  },
+
+  shot() {
+    this.noiseBurst(0.18, 0.5, 'lowpass', 1900, 0.7);
+    this.tone(155, 0.22, 'sine', 0.34, 45);
+    this.tone(330, 0.05, 'square', 0.07, 120);
+  },
+  explosion() {
+    this.noiseBurst(0.7, 0.55, 'lowpass', 700, 0.7, 0, 80);
+    this.tone(88, 0.5, 'sine', 0.42, 30);
+  },
+  splash() {
+    this.noiseBurst(0.34, 0.22, 'highpass', 900, 0.8, 0, 260);
+  },
+  hit() {
+    this.tone(720, 0.05, 'square', 0.05, 320);
+  },
+  empty() {
+    this.tone(190, 0.04, 'square', 0.06, 110);
+    this.noiseBurst(0.03, 0.1, 'highpass', 2600);
+  },
+  reload() {
+    this.noiseBurst(0.05, 0.16, 'bandpass', 1200, 2);
+    this.noiseBurst(0.05, 0.16, 'bandpass', 780, 2, 0.1);
+  },
+  reloadDone() {
+    this.tone(430, 0.05, 'square', 0.05, 210, 0.19);
+  },
+  hurt() {
+    this.tone(120, 0.32, 'sawtooth', 0.22, 48);
+    this.noiseBurst(0.24, 0.22, 'lowpass', 520, 1);
+  },
+  enemyShot() {
+    this.noiseBurst(0.07, 0.1, 'highpass', 1600);
+    this.tone(300, 0.05, 'square', 0.025, 130);
+  },
+  waveStart() {
+    this.tone(220, 0.16, 'triangle', 0.14);
+    this.tone(330, 0.2, 'triangle', 0.14, null, 0.18);
+  },
+  waveClear() {
+    this.tone(392, 0.12, 'triangle', 0.14);
+    this.tone(523, 0.12, 'triangle', 0.14, null, 0.13);
+    this.tone(659, 0.3, 'triangle', 0.14, null, 0.26);
+  },
+  gameOver() {
+    [440, 330, 262, 196].forEach((f, i) => this.tone(f, 0.42, 'sawtooth', 0.1, null, i * 0.18));
+  },
+  click() {
+    this.tone(540, 0.05, 'square', 0.05);
   }
-  vu.appendChild(seg); segCells.push(cells);
+};
+
+/* ============================ STATE ============================ */
+function loadBest() {
+  try { return parseInt(localStorage.getItem('beachhead.best') || '0', 10) || 0; }
+  catch (e) { return 0; }
 }
-let playing=false, vuRAF=null, vuState=new Array(SEG_COLS).fill(0);
-function setPlaying(p){
-  playing=p;
-  $('btnPower').classList.toggle('on', p);
-  $('reelL').classList.toggle('rolling', p);
-  $('reelR').classList.toggle('rolling', p);
-  vu.classList.toggle('idle', !p);
-  syncMediaSession(false);   // 与系统播放状态保持一致
-  if(p){ lastVu=performance.now(); vuRAF=requestAnimationFrame(vuTick); }
-  else if(vuRAF){ cancelAnimationFrame(vuRAF); vuRAF=null;
-    segCells.forEach(cells=>cells.forEach(i=>i.className='i')); vuState.fill(0); }
+function saveBest() {
+  try { localStorage.setItem('beachhead.best', String(game.best)); } catch (e) { /* ignore */ }
 }
-let lastVu=0;
-function vuTick(now){
-  vuRAF=requestAnimationFrame(vuTick);
-  const dt=(now-lastVu)/1000; if(dt<0.05) return; lastVu=now;
-  for(let c=0;c<SEG_COLS;c++){
-    // 模拟音乐电平：低频侧起伏更大 + 随机尖峰
-    const base = 0.35 + 0.5*Math.sin(now/1000*(2+c*0.7) + c*1.3)*Math.sin(now/700*(1.1+c*0.35));
-    const spike = Math.random()<0.08 ? Math.random()*0.5 : 0;
-    const lowBoost = (1 - c/SEG_COLS)*0.35;
-    const target = Math.max(0.05, Math.min(1, base*0.7+lowBoost+spike));
-    vuState[c] += (target-vuState[c])*0.4;
-    const lit = Math.round(vuState[c]*SEG_ROWS);
-    segCells[c].forEach((cell,r)=>{
-      const rowIdx = SEG_ROWS-1-r;   // 底部为第1格
-      cell.className = 'i' + (rowIdx<lit ? ' lit '+(rowIdx>=5?'r':rowIdx>=3?'y':'g') : '');
+
+const game = {
+  state: 'menu',        // menu | playing | paused | gameover
+  phase: 'idle',        // idle | wave | intermission
+  time: 0,
+  visualTime: 0,
+  score: 0,
+  best: loadBest(),
+  kills: 0,
+  wave: 0,
+  health: CONFIG.player.maxHealth,
+  maxHealth: CONFIG.player.maxHealth,
+  ammo: CONFIG.weapon.magSize,
+  reserve: CONFIG.weapon.startReserve,
+  reloading: false,
+  reloadT: 0,
+  fireCd: 0,
+  recoil: 0,
+  muzzle: 0,
+  shake: 0,
+  hurtFlash: 0,
+  aimAngle: -Math.PI / 2,
+  enemies: [],
+  shells: [],
+  particles: [],
+  floaters: [],
+  tracers: [],
+  spawner: null,
+  interT: 0,
+  diff: { speedMul: 1, hpMul: 1, troops: 3, drops: 2 }
+};
+
+/* ============================ FX ============================ */
+function addParticle(p) {
+  if (game.particles.length >= CONFIG.limits.maxParticles) game.particles.shift();
+  if (p.life <= 0) return;
+  p.maxLife = p.life;
+  if (p.alpha === undefined) p.alpha = 1;
+  game.particles.push(p);
+}
+
+function addFloater(x, y, text, color) {
+  if (game.floaters.length >= CONFIG.limits.maxFloaters) game.floaters.shift();
+  game.floaters.push({ x, y, text, color: color || '#ffd79a', life: 0.9, maxLife: 0.9 });
+}
+
+function spawnWake(x, y) {
+  addParticle({
+    type: 'foam', x: x + rand(-22, 22), y: y + rand(-4, 4),
+    vx: rand(-14, 14), vy: rand(-26, -8),
+    life: rand(0.35, 0.7), size: rand(1.5, 4),
+    color: '206,238,240', alpha: 0.42, drag: 1.4
+  });
+}
+
+function muzzleFx(x, y, ang) {
+  addParticle({ type: 'flash', x, y, life: 0.09, size: 46, color: '255,214,150', add: true });
+  for (let i = 0; i < 7; i++) {
+    const a = ang + rand(-0.34, 0.34);
+    const sp = rand(140, 420);
+    addParticle({
+      type: 'spark', x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+      life: rand(0.1, 0.28), size: rand(1, 2.4),
+      color: i % 2 ? '255,222,150' : '255,170,80', add: true, drag: 2.5
+    });
+  }
+  addParticle({
+    type: 'smoke', x: x + Math.cos(ang) * 10, y: y + Math.sin(ang) * 10,
+    vx: Math.cos(ang) * 40, vy: Math.sin(ang) * 40 - 10,
+    life: rand(0.4, 0.8), size: rand(5, 9), grow: 18,
+    color: '120,120,110', alpha: 0.3, drag: 1.2
+  });
+}
+
+function fxExplosion(x, y, onLand) {
+  addParticle({ type: 'flash', x, y, life: 0.2, size: 96, color: '255,196,120', add: true });
+  addParticle({
+    type: 'ring', x, y, life: 0.42,
+    r0: 8, r1: CONFIG.weapon.splashRadius * 1.15,
+    color: '255,204,140', add: true
+  });
+
+  for (let i = 0; i < 16; i++) {
+    const a = rand(0, TAU), sp = rand(50, 320);
+    addParticle({
+      type: 'spark', x, y,
+      vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 40,
+      life: rand(0.25, 0.7), size: rand(1.1, 2.6),
+      color: i % 3 ? '255,190,90' : '255,120,55',
+      add: true, gravity: 280, drag: 1.1
+    });
+  }
+  for (let i = 0; i < 7; i++) {
+    addParticle({
+      type: 'smoke', x: x + rand(-12, 12), y: y + rand(-12, 12),
+      vx: rand(-24, 24), vy: rand(-46, -14),
+      life: rand(0.7, 1.5), size: rand(7, 17), grow: 30,
+      color: onLand ? '112,98,76' : '88,102,108',
+      alpha: 0.42, drag: 0.7
+    });
+  }
+  for (let i = 0; i < 4; i++) {
+    addParticle({
+      type: 'debris', x, y,
+      vx: rand(-170, 170), vy: rand(-240, -50),
+      life: rand(0.4, 0.95), size: rand(1.8, 4),
+      color: '58,49,40', gravity: 560,
+      rot: rand(0, TAU), vr: rand(-9, 9)
+    });
+  }
+
+  if (onLand) {
+    for (let i = 0; i < 10; i++) {
+      const a = rand(0, TAU), sp = rand(24, 140);
+      addParticle({
+        type: 'sand', x, y,
+        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 70,
+        life: rand(0.3, 0.8), size: rand(1, 2.6),
+        color: '200,172,122', gravity: 320, drag: 1.4
+      });
+    }
+  } else {
+    for (let i = 0; i < 14; i++) {
+      const a = rand(-Math.PI, 0), sp = rand(70, 280);
+      addParticle({
+        type: 'foam', x, y,
+        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 60,
+        life: rand(0.3, 0.8), size: rand(1.4, 3.4),
+        color: '206,240,246', gravity: 440, drag: 0.8
+      });
+    }
+    addParticle({
+      type: 'ring', x, y, life: 0.5, r0: 4, r1: 50,
+      color: '198,236,246', add: true
     });
   }
 }
 
-/* ================= 歌词（本地优先 → 缓存 → 联网） ================= */
-/* 歌词缓存：按「歌手|歌名」存放，命中就不再联网 */
-const LRC_CACHE_KEY = 'yy_lrc_cache_v1';
-const LRC_CACHE_MAX = 80;
-function lrcCacheKey(t){ return ((t.artist||'')+'|'+(t.title||'')).trim().toLowerCase().slice(0,120); }
-function readLrcCache(k){
-  try{
-    const all = JSON.parse(localStorage.getItem(LRC_CACHE_KEY)||'{}');
-    return all[k] || null;
-  }catch(_){ return null; }
+function fxDust(x, y) {
+  for (let i = 0; i < 8; i++) {
+    const a = rand(0, TAU), sp = rand(20, 100);
+    addParticle({
+      type: 'sand', x, y,
+      vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 40,
+      life: rand(0.25, 0.6), size: rand(0.8, 2.2),
+      color: '178,156,116', gravity: 280, drag: 1.6
+    });
+  }
+  addParticle({ type: 'smoke', x, y, vx: 0, vy: -14, life: 0.55, size: 7, grow: 16, color: '120,112,92', alpha: 0.3 });
 }
-function writeLrcCache(k, lines, plain){
-  if(!lines && !plain) return;
-  try{
-    const all = JSON.parse(localStorage.getItem(LRC_CACHE_KEY)||'{}');
-    all[k] = {lines: lines||null, plain: plain||null, at: Date.now()};
-    const keys = Object.keys(all);
-    if(keys.length > LRC_CACHE_MAX){
-      keys.sort((a,b)=>(all[a].at||0)-(all[b].at||0));
-      keys.slice(0, keys.length-LRC_CACHE_MAX).forEach(x=>delete all[x]);
+
+function fxHitSparks(x, y) {
+  for (let i = 0; i < 5; i++) {
+    const a = rand(0, TAU), sp = rand(40, 170);
+    addParticle({
+      type: 'spark', x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+      life: rand(0.08, 0.24), size: rand(0.8, 1.8),
+      color: '255,224,160', add: true, drag: 2.2
+    });
+  }
+}
+
+function updateParticles(dt) {
+  for (const p of game.particles) {
+    p.life -= dt;
+    if (p.life <= 0) continue;
+    if (p.gravity) p.vy += p.gravity * dt;
+    if (p.drag) {
+      const d = Math.max(0, 1 - p.drag * dt);
+      p.vx *= d; p.vy *= d;
     }
-    localStorage.setItem(LRC_CACHE_KEY, JSON.stringify(all));
-  }catch(_){}
+    p.x += (p.vx || 0) * dt;
+    p.y += (p.vy || 0) * dt;
+    if (p.rot !== undefined) p.rot += (p.vr || 0) * dt;
+  }
+  if (game.particles.length) game.particles = game.particles.filter(p => p.life > 0);
 }
 
-$('btnLrcRetry').onclick = ()=>{
-  const t=playlist[curIdx]; if(!t) return toast('请先播放歌曲');
-  t.lrcFetched=false; t.plain=null; t.lrcLines=null; t.lrcSkipCache=true; loadLyrics(t);
-};
-
-/* 带超时的 fetch */
-function fetchTimeout(url, ms, opt){
-  const ctrl = new AbortController();
-  const timer = setTimeout(()=>ctrl.abort(), ms);
-  return fetch(url, Object.assign({signal:ctrl.signal}, opt||{})).finally(()=>clearTimeout(timer));
+function updateFloaters(dt) {
+  for (const f of game.floaters) {
+    f.life -= dt;
+    f.y -= 30 * dt;
+  }
+  game.floaters = game.floaters.filter(f => f.life > 0);
 }
 
-async function loadLyrics(t){
-  /* ① 内存 / 本地歌词文件 / 音频内嵌歌词 */
-  lrcLines = t.lrcLines||null;
-  if(t.lrcFetched && t.lrcSource){
-    $('lrcStatus').textContent = t.lrcSource==='file' ? '本地歌词文件'
-      : t.lrcSource==='id3' ? '音频内嵌歌词' : '本地缓存';
+function updateTracers(dt) {
+  for (const t of game.tracers) t.life -= dt;
+  if (game.tracers.length) game.tracers = game.tracers.filter(t => t.life > 0);
+}
+
+/* ============================ ENTITIES ============================ */
+class Boat {
+  constructor(x, hpMul, speedMul, troops) {
+    this.kind = 'boat';
+    this.baseX = x;
+    this.x = x;
+    this.y = view.horizonY + rand(-10, 22);
+    this.hp = this.maxHp = Math.max(2, Math.round(CONFIG.boat.hp * hpMul));
+    this.r = CONFIG.boat.radius;
+    this.vy = CONFIG.boat.speed * speedMul * rand(0.88, 1.12);
+    this.speedMul = speedMul;
+    this.phase = rand(0, TAU);
+    this.age = 0;
+    this.flash = 0;
+    this.wakeT = 0;
+    this.troopsLeft = troops;
+    this.deployT = 0;
+    this.landed = false;
+    this.dead = false;
+    this.score = CONFIG.boat.score;
   }
 
-  /* ② 本地缓存：之前搜到过就直接复用，不再走网络 */
-  if(!t.lrcLines && !t.plain && !t.lrcSkipCache){
-    const c = readLrcCache(lrcCacheKey(t));
-    if(c){
-      if(c.lines && c.lines.length){
-        t.lrcLines = c.lines; lrcLines = c.lines; t.lrcFetched = true;
-        $('lrcStatus').textContent = '本地缓存';
-      }else if(c.plain){
-        t.plain = c.plain;
+  update(dt) {
+    this.age += dt;
+    if (this.flash > 0) this.flash -= dt;
+
+    if (!this.landed) {
+      this.y += this.vy * dt;
+      this.x = this.baseX + Math.sin(this.age * 0.9 + this.phase) * 15;
+
+      this.wakeT -= dt;
+      if (this.wakeT <= 0) {
+        this.wakeT = 0.09;
+        spawnWake(this.x, this.y - 20);
+      }
+
+      if (this.y >= view.shoreY - 10) {
+        this.landed = true;
+        this.y = view.shoreY - 10;
+        this.vy = 0;
+        this.deployT = 0.25;
+      }
+    } else {
+      this.deployT -= dt;
+      if (this.deployT <= 0 && this.troopsLeft > 0) {
+        spawnSoldier(this.x + rand(-16, 16), view.shoreY + rand(6, 18));
+        this.troopsLeft--;
+        this.deployT = CONFIG.boat.deployInterval;
+        for (let i = 0; i < 3; i++) spawnWake(this.x, this.y + 18);
+      }
+      if (this.troopsLeft <= 0) {
+        this.dead = true;
+        for (let i = 0; i < 5; i++) spawnWake(this.x, this.y + 20);
       }
     }
   }
 
-  showLyrics();
-  if(t.lrcFetched){ t.lrcSkipCache=false; return; }
-  t.lrcFetched=true;
-  $('lrcStatus').textContent='搜索中…';
+  draw() {
+    const flash = this.flash > 0;
+    ctx.save();
+    ctx.translate(this.x, this.y);
+    ctx.rotate(Math.sin(this.age * 1.05 + this.phase) * 0.035);
 
-  /* ③ 联网搜索 */
-  let best=null, failed=false;
-  try{
-    const q = 'https://lrclib.net/api/search?'+new URLSearchParams(
-      t.artist?{track_name:t.title, artist_name:t.artist}:{q:t.title});
-    const r = await fetchTimeout(q, 8000);
-    const list = r.ok ? await r.json() : [];
-    best = (list && list.length) ? (list.find(x=>x.syncedLyrics)||list[0]) : null;
-  }catch(_){ failed=true; }
+    // wake glow
+    ctx.fillStyle = 'rgba(190,235,235,.16)';
+    ctx.beginPath();
+    ctx.ellipse(0, -22, 36, 13, 0, 0, TAU);
+    ctx.fill();
 
-  if(best){
-    t.lyrics = best;
-    lrcLines = t.lrcLines = best.syncedLyrics ? parseLRC(best.syncedLyrics) : null;
-    if(!lrcLines && best.plainLyrics){ t.plain = best.plainLyrics; }
-    writeLrcCache(lrcCacheKey(t), t.lrcLines, t.plain);
-    $('lrcStatus').textContent = '已匹配'+(lrcLines?'（同步）':'（纯文本）');
-  }else{
-    $('lrcStatus').textContent = failed ? '歌词搜索失败' : '未找到匹配歌词';
+    // hull
+    const g = ctx.createLinearGradient(-30, 0, 30, 0);
+    g.addColorStop(0, '#2a3439');
+    g.addColorStop(0.45, '#54676e');
+    g.addColorStop(1, '#2a3439');
+    ctx.fillStyle = flash ? '#dfe9e6' : g;
+    ctx.beginPath();
+    ctx.moveTo(-32, -26);
+    ctx.lineTo(-20, 24);
+    ctx.lineTo(20, 24);
+    ctx.lineTo(32, -26);
+    ctx.closePath();
+    ctx.fill();
+
+    // bow ramp
+    ctx.fillStyle = flash ? '#ffffff' : '#39484e';
+    ctx.fillRect(-18, 20, 36, 8);
+    if (this.landed) {
+      ctx.fillStyle = '#2e3b40';
+      ctx.beginPath();
+      ctx.moveTo(-18, 26);
+      ctx.lineTo(-14, 44);
+      ctx.lineTo(14, 44);
+      ctx.lineTo(18, 26);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // troop bay
+    ctx.fillStyle = '#1c262a';
+    ctx.beginPath();
+    ctx.moveTo(-24, -18);
+    ctx.lineTo(-14, 16);
+    ctx.lineTo(14, 16);
+    ctx.lineTo(24, -18);
+    ctx.closePath();
+    ctx.fill();
+
+    // silhouettes of troops waiting
+    ctx.fillStyle = '#39472f';
+    for (let i = -1; i <= 1; i++) {
+      ctx.beginPath();
+      ctx.arc(i * 8, -2 + Math.abs(i) * 2, 3.6, 0, TAU);
+      ctx.fill();
+    }
+
+    // stern cabin
+    ctx.fillStyle = flash ? '#ffffff' : '#5f737b';
+    ctx.fillRect(-14, -31, 28, 14);
+    ctx.fillStyle = '#b7d7d4';
+    ctx.fillRect(-9, -28, 5, 4);
+    ctx.fillRect(4, -28, 5, 4);
+
+    // rim light from the setting sun
+    ctx.strokeStyle = 'rgba(255,190,130,.35)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(-32, -26);
+    ctx.lineTo(-20, 24);
+    ctx.lineTo(20, 24);
+    ctx.lineTo(32, -26);
+    ctx.stroke();
+
+    ctx.restore();
+    drawHpBar(this, 38);
   }
-  t.lrcSkipCache = false;
-  showLyrics();
 }
 
-function parseLRC(text){
-  const out=[];
-  text.split(/\r?\n/).forEach(line=>{
-    const ms=[...line.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)];
-    const txt=line.replace(/\[[^\]]*\]/g,'').trim();
-    ms.forEach(m=>out.push({t:(+m[1])*60+(+m[2]), text:txt}));
-  });
-  return out.length?out.sort((a,b)=>a.t-b.t):null;
+class Plane {
+  constructor(dir, hpMul, speedMul, drops) {
+    this.kind = 'plane';
+    this.dir = dir;
+    this.x = dir > 0 ? -100 : view.w + 100;
+    this.y = rand(view.horizonY + 24, Math.max(view.horizonY + 60, view.shoreY * 0.52));
+    this.vx = dir * CONFIG.plane.speed * speedMul * rand(0.92, 1.08);
+    this.hp = this.maxHp = Math.max(2, Math.round(CONFIG.plane.hp * hpMul));
+    this.r = CONFIG.plane.radius;
+    this.age = 0;
+    this.flash = 0;
+    this.dropLeft = drops;
+    this.dropT = 0.7;
+    this.dead = false;
+    this.score = CONFIG.plane.score;
+  }
+
+  update(dt) {
+    this.age += dt;
+    if (this.flash > 0) this.flash -= dt;
+    this.x += this.vx * dt;
+
+    this.dropT -= dt;
+    if (this.dropT <= 0 && this.dropLeft > 0) {
+      this.dropLeft--;
+      this.dropT = CONFIG.plane.dropInterval;
+      spawnParatrooper(this.x, this.y + 10);
+    }
+
+    if (this.x < -160 || this.x > view.w + 160) this.dead = true;
+  }
+
+  draw() {
+    const flash = this.flash > 0;
+    ctx.save();
+    ctx.translate(this.x, this.y);
+    ctx.scale(this.dir, 1);
+
+    // fuselage
+    ctx.fillStyle = flash ? '#ffffff' : '#26343b';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 37, 8, 0, 0, TAU);
+    ctx.fill();
+
+    // wing
+    ctx.fillStyle = flash ? '#ffffff' : '#1e2b32';
+    ctx.beginPath();
+    ctx.moveTo(-2, -4);
+    ctx.lineTo(-20, -32);
+    ctx.lineTo(-7, -32);
+    ctx.lineTo(13, -4);
+    ctx.closePath();
+    ctx.fill();
+
+    // tail
+    ctx.beginPath();
+    ctx.moveTo(23, -2);
+    ctx.lineTo(33, -20);
+    ctx.lineTo(38, -20);
+    ctx.lineTo(31, 1);
+    ctx.closePath();
+    ctx.fill();
+
+    // cockpit
+    ctx.fillStyle = flash ? '#ffffff' : '#9fc9d4';
+    ctx.beginPath();
+    ctx.ellipse(7, -4, 7, 3.5, 0, 0, TAU);
+    ctx.fill();
+
+    // spinning prop
+    ctx.strokeStyle = 'rgba(220,240,240,.55)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(37, -7);
+    ctx.lineTo(37, 7);
+    ctx.stroke();
+
+    // nav light
+    const blink = (Math.sin(this.age * 7) + 1) / 2;
+    ctx.fillStyle = 'rgba(255,90,60,' + (0.25 + blink * 0.7) + ')';
+    ctx.beginPath();
+    ctx.arc(-27, -5, 1.8, 0, TAU);
+    ctx.fill();
+
+    ctx.restore();
+    drawHpBar(this, 44);
+  }
 }
-function showLyrics(){
-  const body=$('scBody');
-  const t=playlist[curIdx];
-  if(!t){
-    body.innerHTML='<div class="hint" id="screenHint"><span class="big">📼</span>播放歌曲后自动联网搜索歌词<br>歌词将在这里逐行同步显示</div>';
+
+class Paratrooper {
+  constructor(x, y) {
+    this.kind = 'para';
+    this.x = x;
+    this.y = y;
+    this.targetY = clamp(
+      view.shoreY + rand(30, Math.max(60, view.h - view.shoreY - 170)),
+      view.shoreY + 24,
+      Math.max(view.shoreY + 25, view.h - 120)
+    );
+    this.vy = CONFIG.para.fallSpeed * rand(0.9, 1.1);
+    this.baseX = x;
+    this.hp = this.maxHp = CONFIG.para.hp;
+    this.r = CONFIG.para.radius;
+    this.age = rand(0, 6);
+    this.flash = 0;
+    this.sway = rand(0, TAU);
+    this.dead = false;
+    this.score = CONFIG.para.score;
+  }
+
+  update(dt) {
+    this.age += dt;
+    if (this.flash > 0) this.flash -= dt;
+    this.y += this.vy * dt;
+    this.x += Math.sin(this.age * 1.6 + this.sway) * 20 * dt;
+    this.x = clamp(this.x, 26, view.w - 26);
+
+    if (this.y >= this.targetY) {
+      this.dead = true;
+      spawnSoldier(this.x, this.y);
+      fxDust(this.x, this.y);
+    }
+  }
+
+  draw() {
+    const flash = this.flash > 0;
+    ctx.save();
+    ctx.translate(this.x, this.y);
+    ctx.rotate(Math.sin(this.age * 1.7 + this.sway) * 0.1);
+
+    // chute lines
+    ctx.strokeStyle = 'rgba(225,230,210,.5)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(-16, -24);
+    ctx.lineTo(-4, 0);
+    ctx.moveTo(16, -24);
+    ctx.lineTo(4, 0);
+    ctx.stroke();
+
+    // canopy
+    ctx.fillStyle = flash ? '#ffffff' : '#cbc7a2';
+    ctx.beginPath();
+    ctx.arc(0, -26, 20, Math.PI, TAU);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(90,94,68,.55)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(-6, -26);
+    ctx.lineTo(-6, -44);
+    ctx.moveTo(6, -26);
+    ctx.lineTo(6, -44);
+    ctx.stroke();
+
+    // body
+    ctx.fillStyle = flash ? '#ffffff' : '#46543a';
+    ctx.beginPath();
+    ctx.ellipse(0, 4, 5, 8, 0, 0, TAU);
+    ctx.fill();
+    ctx.fillStyle = flash ? '#ffffff' : '#3b4a2e';
+    ctx.beginPath();
+    ctx.arc(0, -5, 4, 0, TAU);
+    ctx.fill();
+    ctx.strokeStyle = '#2a3324';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, 3);
+    ctx.lineTo(8, 10);
+    ctx.stroke();
+
+    ctx.restore();
+    drawHpBar(this, 26);
+  }
+}
+
+class Soldier {
+  constructor(x, y, speedMul) {
+    this.kind = 'soldier';
+    this.x = x;
+    this.y = y;
+    this.speed = CONFIG.soldier.speed * speedMul * rand(0.85, 1.15);
+    this.hp = this.maxHp = CONFIG.soldier.hp;
+    this.r = CONFIG.soldier.radius;
+    this.age = rand(0, 10);
+    this.flash = 0;
+    this.dead = false;
+    this.attackT = rand(0.5, 1.1);
+    this.attackFlash = 0;
+    this.range = CONFIG.soldier.range * rand(0.85, 1.15);
+    this.walk = rand(0, TAU);
+    this.moving = true;
+    this.score = CONFIG.soldier.score;
+  }
+
+  update(dt) {
+    this.age += dt;
+    if (this.flash > 0) this.flash -= dt;
+    if (this.attackFlash > 0) this.attackFlash -= dt;
+
+    const tx = view.turret.x, ty = view.turret.y;
+    const dx = tx - this.x, dy = ty - this.y;
+    const d = Math.hypot(dx, dy) || 1;
+
+    if (d > this.range) {
+      this.moving = true;
+      this.x += (dx / d) * this.speed * dt;
+      this.y += (dy / d) * this.speed * dt;
+      this.walk += dt * 9;
+    } else {
+      this.moving = false;
+      this.attackT -= dt;
+      if (this.attackT <= 0) {
+        this.attackT = CONFIG.soldier.attackInterval * rand(0.9, 1.15);
+        this.attackFlash = 0.1;
+        damagePlayer(CONFIG.soldier.damage);
+        game.tracers.push({
+          x1: this.x + 3,
+          y1: this.y - 2,
+          x2: tx + rand(-22, 22),
+          y2: ty + rand(-16, 10),
+          life: 0.12,
+          maxLife: 0.12
+        });
+        Sfx.enemyShot();
+      }
+    }
+  }
+
+  draw() {
+    const flash = this.flash > 0;
+    const bob = Math.sin(this.walk) * 1.4;
+
+    ctx.save();
+    ctx.translate(this.x, this.y);
+
+    // shadow
+    ctx.fillStyle = 'rgba(0,0,0,.2)';
+    ctx.beginPath();
+    ctx.ellipse(0, 9, 8, 3, 0, 0, TAU);
+    ctx.fill();
+
+    // legs
+    ctx.strokeStyle = '#2f3a2b';
+    ctx.lineWidth = 3;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-2, 3);
+    ctx.lineTo(-4 + bob, 11);
+    ctx.moveTo(2, 3);
+    ctx.lineTo(4 - bob, 11);
+    ctx.stroke();
+
+    // torso
+    ctx.fillStyle = flash ? '#ffffff' : '#4f5f3e';
+    ctx.fillRect(-5, -6, 10, 10);
+
+    // helmet + head
+    ctx.fillStyle = flash ? '#ffffff' : '#6b5a44';
+    ctx.beginPath();
+    ctx.arc(0, -9, 3.8, 0, TAU);
+    ctx.fill();
+    ctx.fillStyle = flash ? '#ffffff' : '#3c4a30';
+    ctx.beginPath();
+    ctx.arc(0, -10.5, 5, Math.PI, TAU);
+    ctx.fill();
+
+    // rifle aimed at the turret
+    const a = Math.atan2(view.turret.y - this.y, view.turret.x - this.x);
+    ctx.save();
+    ctx.translate(2, -2);
+    ctx.rotate(a);
+    ctx.strokeStyle = '#1e2418';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(11, 0);
+    ctx.stroke();
+    ctx.restore();
+
+    // attack flash
+    if (this.attackFlash > 0) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const tipX = 2 + Math.cos(a) * 13;
+      const tipY = -2 + Math.sin(a) * 13;
+      const g = ctx.createRadialGradient(tipX, tipY, 0, tipX, tipY, 9);
+      g.addColorStop(0, 'rgba(255,230,170,.95)');
+      g.addColorStop(1, 'rgba(255,160,60,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(tipX, tipY, 9, 0, TAU);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    ctx.restore();
+    drawHpBar(this, 24);
+  }
+}
+
+class Shell {
+  constructor(x, y, tx, ty) {
+    const dx = tx - x, dy = ty - y;
+    const d = Math.hypot(dx, dy) || 1;
+    const speed = CONFIG.weapon.shellSpeed;
+    this.x = x;
+    this.y = y;
+    this.px = x;
+    this.py = y;
+    this.vx = (dx / d) * speed;
+    this.vy = (dy / d) * speed;
+    this.life = Math.max(0.1, d / speed + 0.05);
+    this.r = 4;
+    this.dead = false;
+  }
+
+  update(dt) {
+    this.px = this.x;
+    this.py = this.y;
+    this.x += this.vx * dt;
+    this.y += this.vy * dt;
+    this.life -= dt;
+
+    for (const e of game.enemies) {
+      if (e.dead) continue;
+      if (segCircle(this.px, this.py, this.x, this.y, e.x, e.y, e.r + this.r)) {
+        this.dead = true;
+        explodeAt(this.x, this.y);
+        return;
+      }
+    }
+
+    if (this.life <= 0) {
+      this.dead = true;
+      explodeAt(this.x, this.y);
+      return;
+    }
+
+    if (this.x < -90 || this.x > view.w + 90 || this.y < -90 || this.y > view.h + 90) {
+      this.dead = true;
+    }
+  }
+}
+
+function drawHpBar(e, width) {
+  if (e.hp >= e.maxHp) return;
+  const w = width || 30;
+  const x = e.x - w / 2;
+  const y = e.y - e.r - 13;
+  ctx.fillStyle = 'rgba(0,0,0,.5)';
+  ctx.fillRect(x - 1, y - 1, w + 2, 5);
+  ctx.fillStyle = '#ff6b52';
+  ctx.fillRect(x, y, w * clamp(e.hp / e.maxHp, 0, 1), 3);
+}
+
+/* ============================ SPAWNER / WAVES ============================ */
+function computeWave(n) {
+  const w = CONFIG.waves;
+  return {
+    boats: w.boatsBase + n * w.boatsPerWave,
+    planes: n >= w.planeFromWave ? w.planesBase + Math.floor((n - w.planeFromWave) / w.planesEvery) : 0,
+    boatInterval: Math.max(w.boatIntervalMin, w.boatIntervalBase - (n - 1) * w.boatIntervalDecay),
+    planeInterval: Math.max(w.planeIntervalMin, w.planeIntervalBase - (n - 1) * w.planeIntervalDecay),
+    speedMul: 1 + (n - 1) * w.speedPerWave,
+    hpMul: 1 + (n - 1) * w.hpPerWave,
+    troops: Math.min(CONFIG.boat.troopsMax, CONFIG.boat.troopsBase + Math.floor((n - 1) / 3)),
+    drops: Math.min(CONFIG.plane.dropsMax, CONFIG.plane.dropsBase + Math.floor((n - 1) / 4))
+  };
+}
+
+function startWave(n) {
+  const d = computeWave(n);
+  game.wave = n;
+  game.diff = d;
+  game.spawner = {
+    boatsLeft: d.boats,
+    planesLeft: d.planes,
+    boatT: 1.1,
+    planeT: d.planes > 0 ? 2.4 : 0,
+    boatInterval: d.boatInterval,
+    planeInterval: d.planeInterval
+  };
+  game.phase = 'wave';
+
+  const sub = n === 1
+    ? 'HOLD THE LINE'
+    : (d.planes > 0 ? 'LANDING CRAFT + AIR DROP' : 'LANDING CRAFT INBOUND');
+  showBanner('WAVE ' + n, sub, 2400);
+  Sfx.waveStart();
+  syncHud();
+}
+
+function spawnBoat(x, hpMul, speedMul, troops) {
+  game.enemies.push(new Boat(x, hpMul, speedMul, troops));
+}
+
+function spawnPlane(dir, hpMul, speedMul, drops) {
+  game.enemies.push(new Plane(dir, hpMul, speedMul, drops));
+}
+
+function spawnParatrooper(x, y) {
+  if (game.enemies.length >= CONFIG.limits.maxEnemies) return;
+  game.enemies.push(new Paratrooper(x, y));
+}
+
+function spawnSoldier(x, y) {
+  if (game.enemies.length >= CONFIG.limits.maxEnemies) return;
+  game.enemies.push(new Soldier(x, y, game.diff.speedMul || 1));
+}
+
+function updateSpawner(dt) {
+  const s = game.spawner;
+  if (!s) return;
+
+  if (s.boatsLeft > 0) {
+    s.boatT -= dt;
+    if (s.boatT <= 0) {
+      if (game.enemies.length < 46) {
+        s.boatT = s.boatInterval * rand(0.82, 1.18);
+        const margin = Math.min(80, view.w * 0.15);
+        spawnBoat(rand(margin, Math.max(margin + 2, view.w - margin)), game.diff.hpMul, game.diff.speedMul, game.diff.troops);
+        s.boatsLeft--;
+      } else {
+        s.boatT = 0.4;
+      }
+    }
+  }
+
+  if (s.planesLeft > 0) {
+    s.planeT -= dt;
+    if (s.planeT <= 0) {
+      s.planeT = s.planeInterval * rand(0.85, 1.15);
+      spawnPlane(Math.random() < 0.5 ? 1 : -1, game.diff.hpMul, game.diff.speedMul, game.diff.drops);
+      s.planesLeft--;
+    }
+  }
+}
+
+function waveCleared() {
+  game.phase = 'intermission';
+  game.interT = CONFIG.waves.intermission;
+
+  const bonus = CONFIG.waves.bonusBase * game.wave;
+  game.score += bonus;
+  game.health = Math.min(game.maxHealth, game.health + CONFIG.player.healPerWave);
+  game.reserve = Math.min(CONFIG.weapon.maxReserve, game.reserve + CONFIG.weapon.reservePerWave);
+
+  showBanner('WAVE ' + game.wave + ' CLEARED', '+' + bonus + ' BONUS · REARMING', 2800);
+  Sfx.waveClear();
+
+  if (game.ammo < CONFIG.weapon.magSize) startReload(false);
+  syncHud();
+}
+
+/* ============================ COMBAT ============================ */
+function explodeAt(x, y) {
+  const onLand = y >= view.shoreY - 8;
+  const R = CONFIG.weapon.splashRadius;
+
+  for (const e of game.enemies) {
+    if (e.dead) continue;
+    const d = Math.hypot(e.x - x, e.y - y) - e.r;
+    if (d <= R) {
+      const dmg = d <= R * 0.5 ? CONFIG.weapon.damageCenter : CONFIG.weapon.damageEdge;
+      hitEnemy(e, dmg, x, y);
+    }
+  }
+
+  fxExplosion(x, y, onLand);
+  game.shake = Math.max(game.shake, CONFIG.weapon.shake);
+  Sfx.explosion();
+  if (!onLand) Sfx.splash();
+}
+
+function hitEnemy(e, dmg, x, y) {
+  if (e.dead) return;
+  e.hp -= dmg;
+  e.flash = 0.09;
+  fxHitSparks(x, y);
+  if (e.hp <= 0) {
+    killEnemy(e);
+  } else {
+    Sfx.hit();
+  }
+}
+
+function killEnemy(e) {
+  if (e.dead) return;
+  e.dead = true;
+  game.score += e.score;
+  game.kills++;
+  addFloater(e.x, e.y - e.r - 10, '+' + e.score);
+
+  if (e.kind === 'soldier') {
+    fxDust(e.x, e.y);
+  } else if (e.kind === 'para') {
+    for (let i = 0; i < 4; i++) {
+      spawnWake(e.x, e.y);
+    }
+  } else if (e.kind === 'boat') {
+    for (let i = 0; i < 6; i++) {
+      addParticle({
+        type: 'debris', x: e.x, y: e.y,
+        vx: rand(-200, 200), vy: rand(-260, -60),
+        life: rand(0.5, 1.1), size: rand(2, 4.5),
+        color: '50,58,58', gravity: 560, rot: rand(0, TAU), vr: rand(-10, 10)
+      });
+    }
+    game.shake = Math.max(game.shake, 11);
+  } else if (e.kind === 'plane') {
+    game.shake = Math.max(game.shake, 10);
+  }
+}
+
+function damagePlayer(amount) {
+  if (game.state !== 'playing') return;
+  game.health -= amount;
+  game.shake = Math.max(game.shake, 7);
+  game.hurtFlash = Math.min(1, game.hurtFlash + 0.6);
+  Sfx.hurt();
+  if (game.health <= 0) {
+    game.health = 0;
+    gameOver();
+  }
+  syncHud();
+}
+
+function startReload(silent) {
+  if (game.state !== 'playing') return;
+  if (game.reloading || game.ammo >= CONFIG.weapon.magSize || game.reserve <= 0) return;
+  game.reloading = true;
+  game.reloadT = CONFIG.weapon.reloadTime;
+  if (!silent) Sfx.reload();
+  syncHud();
+}
+
+function finishReload() {
+  const need = CONFIG.weapon.magSize - game.ammo;
+  const take = Math.min(need, game.reserve);
+  game.ammo += take;
+  game.reserve -= take;
+  game.reloading = false;
+  game.reloadT = 0;
+  Sfx.reloadDone();
+  syncHud();
+}
+
+function tryFire() {
+  if (game.state !== 'playing' || game.reloading) return;
+  if (game.fireCd > 0) return;
+
+  if (game.ammo <= 0) {
+    Sfx.empty();
+    game.fireCd = 0.28;
+    startReload(false);
     return;
   }
-  if(lrcLines&&lrcLines.length){
-    body.innerHTML='<div class="inner"><div class="lc" id="lcPrev"></div><div class="lc cur" id="lcCur">♪</div><div class="lc" id="lcNext"></div></div>';
-  }else if(t.plain){
-    body.innerHTML='<div class="plain">'+esc(t.plain)+'</div>';
-  }else{
-    const st=$('lrcStatus').textContent||'';
-    body.innerHTML='<div class="hint">'+(st.includes('搜索中')?'<span class="big">📡</span>正在搜索歌词…':'<span class="big">🌙</span>这首歌暂时没有找到歌词<br>可点击「重新搜索」或检查歌曲标签')+'</div>';
+
+  const px = view.turret.x;
+  const py = view.turret.y;
+  let dx = input.aim.x - px;
+  let dy = input.aim.y - py;
+  let d = Math.hypot(dx, dy);
+  if (d < 1) { dx = 0; dy = -1; d = 1; }
+  const ux = dx / d, uy = dy / d;
+
+  let tx = input.aim.x;
+  let ty = input.aim.y;
+  if (d < 90) {
+    tx = px + ux * 160;
+    ty = py + uy * 160;
+  }
+
+  const mx = px + ux * 60 * (view.turret.scale || 1);
+  const my = py + uy * 60 * (view.turret.scale || 1);
+
+  game.shells.push(new Shell(mx, my, tx, ty));
+  game.ammo--;
+  game.fireCd = CONFIG.weapon.fireCooldown;
+  game.recoil = 1;
+  game.muzzle = 1;
+  game.shake = Math.max(game.shake, CONFIG.weapon.recoilKick);
+  muzzleFx(mx, my, Math.atan2(uy, ux));
+  Sfx.shot();
+
+  if (game.ammo <= 0) startReload(false);
+  syncHud();
+}
+
+/* ============================ UPDATE ============================ */
+function updateGame(dt) {
+  game.time += dt;
+  game.fireCd = Math.max(0, game.fireCd - dt);
+  game.recoil = Math.max(0, game.recoil - dt * 6);
+  game.muzzle = Math.max(0, game.muzzle - dt * 14);
+  game.shake = Math.max(0, game.shake - dt * 26);
+  game.hurtFlash = Math.max(0, game.hurtFlash - dt * 2.2);
+  game.aimAngle = Math.atan2(input.aim.y - view.turret.y, input.aim.x - view.turret.x);
+
+  if (input.mouseDown || input.keyDown) tryFire();
+
+  if (game.reloading) {
+    game.reloadT -= dt;
+    if (game.reloadT <= 0) finishReload();
+  }
+
+  if (game.phase === 'wave') {
+    updateSpawner(dt);
+  } else if (game.phase === 'intermission') {
+    game.interT -= dt;
+    if (game.interT <= 0) startWave(game.wave + 1);
+  }
+
+  for (const e of game.enemies) {
+    if (!e.dead) e.update(dt);
+  }
+  if (game.enemies.some(e => e.dead)) game.enemies = game.enemies.filter(e => !e.dead);
+
+  for (const s of game.shells) {
+    if (!s.dead) s.update(dt);
+  }
+  if (game.shells.some(s => s.dead)) game.shells = game.shells.filter(s => !s.dead);
+
+  updateTracers(dt);
+  updateParticles(dt);
+  updateFloaters(dt);
+
+  if (
+    game.phase === 'wave' &&
+    game.spawner &&
+    game.spawner.boatsLeft === 0 &&
+    game.spawner.planesLeft === 0 &&
+    game.enemies.length === 0
+  ) {
+    waveCleared();
+  }
+
+  syncHud();
+}
+
+/* ============================ RENDER ============================ */
+function drawBackground(t) {
+  const w = view.w, h = view.h;
+  const horizon = view.horizonY;
+  const shore = view.shoreY;
+
+  // sky
+  ctx.fillStyle = view.skyGrad;
+  ctx.fillRect(-60, -60, w + 120, horizon + 62);
+
+  // sun glow + disc
+  const sx = w * 0.72;
+  const sy = horizon - Math.min(26, h * 0.03);
+  const sunR = clamp(w * 0.028, 13, 26);
+  const glow = ctx.createRadialGradient(sx, sy, 0, sx, sy, sunR * 7.5);
+  glow.addColorStop(0, 'rgba(255,214,160,.5)');
+  glow.addColorStop(0.4, 'rgba(255,170,100,.16)');
+  glow.addColorStop(1, 'rgba(255,150,80,0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(sx - sunR * 8, sy - sunR * 8, sunR * 16, sunR * 16);
+  ctx.fillStyle = '#ffdda8';
+  ctx.beginPath();
+  ctx.arc(sx, sy, sunR, 0, TAU);
+  ctx.fill();
+
+  // clouds
+  for (const c of view.clouds) {
+    const span = w + 340;
+    const cx = ((c.nx * span + t * c.sp) % span) - 170;
+    drawCloud(cx, c.y, c.s, 0.16);
+  }
+
+  // sea
+  ctx.fillStyle = view.seaGrad;
+  ctx.fillRect(-60, horizon, w + 120, shore - horizon + 46);
+
+  // horizon light line
+  ctx.fillStyle = 'rgba(255,190,130,.22)';
+  ctx.fillRect(-60, horizon - 1, w + 120, 2);
+
+  // distant islands
+  drawIsland(w * 0.12, horizon + 2, w * 0.16, h * 0.035);
+  drawIsland(w * 0.9, horizon + 2, w * 0.2, h * 0.045);
+
+  // sun reflection on the water
+  const refl = ctx.createLinearGradient(0, horizon, 0, shore);
+  refl.addColorStop(0, 'rgba(255,185,115,.13)');
+  refl.addColorStop(0.45, 'rgba(255,170,100,.035)');
+  refl.addColorStop(1, 'rgba(255,170,100,0)');
+  ctx.fillStyle = refl;
+  ctx.beginPath();
+  ctx.moveTo(sx - 10, horizon);
+  ctx.lineTo(sx + 10, horizon);
+  ctx.lineTo(sx + w * 0.035, shore);
+  ctx.lineTo(sx - w * 0.035, shore);
+  ctx.closePath();
+  ctx.fill();
+
+  // water sparkle
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  for (const s of view.sparkles) {
+    const yy = horizon + s.ny * (shore - horizon);
+    const xx = sx + Math.sin(t * 0.8 + s.ph) * (12 + s.ny * w * 0.07);
+    const a = (Math.sin(t * 2.2 + s.ph) * 0.5 + 0.5) * 0.22;
+    ctx.fillStyle = 'rgba(255,215,170,' + a + ')';
+    ctx.fillRect(xx, yy, 6 + s.ny * 8, 1.2);
+  }
+  ctx.restore();
+
+  // rolling wave lines
+  for (let i = 0; i < 7; i++) {
+    const baseY = horizon + (shore - horizon) * (0.08 + i * 0.135);
+    const amp = 2 + i * 0.7;
+    const freq = 0.011 + i * 0.0016;
+    const spd = 0.55 + i * 0.09;
+    ctx.beginPath();
+    for (let x = -40; x <= w + 40; x += 22) {
+      const y = baseY + Math.sin(x * freq + t * spd + i * 1.7) * amp;
+      if (x === -40) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = 'rgba(150,220,225,' + (0.045 + i * 0.012) + ')';
+    ctx.lineWidth = 1 + i * 0.15;
+    ctx.stroke();
+  }
+
+  // beach
+  ctx.fillStyle = view.beachGrad;
+  ctx.fillRect(-60, shore, w + 120, h - shore + 70);
+
+  // wet sand band
+  const wet = ctx.createLinearGradient(0, shore, 0, shore + 42);
+  wet.addColorStop(0, 'rgba(55,80,78,.42)');
+  wet.addColorStop(1, 'rgba(55,80,78,0)');
+  ctx.fillStyle = wet;
+  ctx.fillRect(-60, shore, w + 120, 42);
+
+  // foam lines
+  for (let k = 0; k < 3; k++) {
+    const off = Math.sin(t * 0.9 + k * 1.9) * 3 + k * 6;
+    ctx.beginPath();
+    for (let x = -40; x <= w + 40; x += 16) {
+      const y = shore + off + Math.sin(x * 0.028 + t * 0.75 + k * 1.3) * 5;
+      if (x === -40) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = 'rgba(235,250,245,' + (0.26 - k * 0.07) + ')';
+    ctx.lineWidth = 2.6 - k * 0.6;
+    ctx.stroke();
+  }
+
+  // sand grains
+  for (const d of view.dots) {
+    const y = shore + 6 + d.ny * Math.max(1, h - shore - 8);
+    ctx.fillStyle = 'rgba(70,55,35,' + d.a + ')';
+    ctx.fillRect(d.nx * w, y, d.r, d.r);
+  }
+
+  // anti-landing obstacles and supply crates
+  const hs = clamp(w / 1280, 0.8, 1.15);
+  drawHedgehog(w * 0.19, shore + (h - shore) * 0.34, hs);
+  drawHedgehog(w * 0.81, shore + (h - shore) * 0.27, hs * 0.9);
+  if (w > 640) {
+    drawHedgehog(w * 0.10, shore + (h - shore) * 0.62, hs * 0.7);
+    drawHedgehog(w * 0.90, shore + (h - shore) * 0.56, hs * 0.7);
+    const tsc = view.turret.scale || 1;
+    drawCrate(w * 0.5 - 88 * tsc, h - 34, 1);
+    drawCrate(w * 0.5 + 80 * tsc, h - 30, 0.9);
+  }
+
+  // palm silhouettes at both flanks
+  const ps = clamp(h / 900, 0.6, 1.05);
+  drawPalm(w * 0.055, h + 16, ps, 1);
+  drawPalm(w * 0.945, h + 16, ps, -1);
+}
+
+function drawCloud(x, y, s, alpha) {
+  ctx.fillStyle = 'rgba(255,222,192,' + alpha + ')';
+  ctx.beginPath();
+  ctx.ellipse(x, y, 52 * s, 10 * s, 0, 0, TAU);
+  ctx.ellipse(x - 30 * s, y + 2 * s, 30 * s, 8 * s, 0, 0, TAU);
+  ctx.ellipse(x + 34 * s, y + 1 * s, 26 * s, 7 * s, 0, 0, TAU);
+  ctx.fill();
+}
+
+function drawIsland(cx, baseY, width, height) {
+  ctx.fillStyle = 'rgba(9,26,34,.88)';
+  ctx.beginPath();
+  ctx.moveTo(cx - width / 2, baseY);
+  ctx.bezierCurveTo(cx - width * 0.3, baseY - height, cx - width * 0.1, baseY - height * 0.5, cx, baseY - height * 0.7);
+  ctx.bezierCurveTo(cx + width * 0.2, baseY - height * 0.4, cx + width * 0.34, baseY - height * 0.8, cx + width / 2, baseY);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawPalm(x, baseY, s, dir) {
+  ctx.save();
+  ctx.translate(x, baseY);
+  ctx.scale(dir * s, s);
+  ctx.strokeStyle = 'rgba(24,30,22,.72)';
+  ctx.lineCap = 'round';
+  ctx.lineWidth = 7;
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.quadraticCurveTo(12, -58, 5, -124);
+  ctx.stroke();
+  ctx.lineWidth = 4.5;
+  for (let i = 0; i < 6; i++) {
+    const a = -Math.PI / 2 + (i - 2.5) * 0.42;
+    const len = 54 + (i % 2) * 12;
+    ctx.beginPath();
+    ctx.moveTo(5, -124);
+    ctx.quadraticCurveTo(
+      5 + Math.cos(a) * len * 0.6,
+      -124 + Math.sin(a) * len * 0.6 - 8,
+      5 + Math.cos(a) * len,
+      -124 + Math.sin(a) * len + 16
+    );
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawHedgehog(x, y, s) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(s, s);
+
+  ctx.fillStyle = 'rgba(0,0,0,.16)';
+  ctx.beginPath();
+  ctx.ellipse(2, 12, 19, 5, 0, 0, TAU);
+  ctx.fill();
+
+  ctx.strokeStyle = 'rgba(48,54,52,.92)';
+  ctx.lineWidth = 3.2;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-15, 12);
+  ctx.lineTo(13, -17);
+  ctx.moveTo(-13, -17);
+  ctx.lineTo(15, 12);
+  ctx.moveTo(-4, -20);
+  ctx.lineTo(4, 20);
+  ctx.stroke();
+
+  ctx.strokeStyle = 'rgba(190,185,160,.22)';
+  ctx.lineWidth = 1.1;
+  ctx.beginPath();
+  ctx.moveTo(-15, 12);
+  ctx.lineTo(13, -17);
+  ctx.moveTo(-4, -20);
+  ctx.lineTo(4, 20);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+function drawCrate(x, y, s) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(s, s);
+  ctx.rotate(-0.05);
+
+  ctx.fillStyle = 'rgba(0,0,0,.18)';
+  ctx.beginPath();
+  ctx.ellipse(2, 11, 18, 5, 0, 0, TAU);
+  ctx.fill();
+
+  ctx.fillStyle = '#5c5a3d';
+  ctx.fillRect(-16, -16, 32, 24);
+  ctx.strokeStyle = 'rgba(30,32,22,.8)';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(-16, -16, 32, 24);
+  ctx.fillStyle = 'rgba(255,220,160,.14)';
+  ctx.fillRect(-16, -16, 32, 3);
+  ctx.fillStyle = 'rgba(30,32,22,.65)';
+  ctx.fillRect(-5, -16, 3, 24);
+  ctx.fillRect(7, -16, 3, 24);
+
+  ctx.restore();
+}
+
+function drawTracers() {
+  if (!game.tracers.length) return;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  for (const t of game.tracers) {
+    const a = (t.life / t.maxLife) * 0.85;
+    ctx.strokeStyle = 'rgba(255,130,70,' + a + ')';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(t.x1, t.y1);
+    ctx.lineTo(t.x2, t.y2);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawParticles() {
+  if (!game.particles.length) return;
+
+  // normal-blend pass
+  ctx.globalCompositeOperation = 'source-over';
+  for (const p of game.particles) {
+    if (p.add) continue;
+    const k = clamp(p.life / p.maxLife, 0, 1);
+    ctx.globalAlpha = k * p.alpha;
+    if (p.type === 'smoke') {
+      const grow = p.grow || 0;
+      const r = p.size + grow * (1 - k);
+      ctx.fillStyle = 'rgba(' + p.color + ',1)';
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, Math.max(0.5, r), 0, TAU);
+      ctx.fill();
+    } else if (p.type === 'debris') {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot || 0);
+      ctx.fillStyle = 'rgb(' + p.color + ')';
+      ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+      ctx.restore();
+    } else if (p.type === 'foam' || p.type === 'sand') {
+      ctx.fillStyle = 'rgba(' + p.color + ',1)';
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, Math.max(0.4, p.size * (0.5 + k * 0.8)), 0, TAU);
+      ctx.fill();
+    }
+  }
+
+  // additive pass
+  ctx.globalCompositeOperation = 'lighter';
+  for (const p of game.particles) {
+    if (!p.add) continue;
+    const k = clamp(p.life / p.maxLife, 0, 1);
+    ctx.globalAlpha = k * p.alpha;
+
+    if (p.type === 'flash') {
+      const r = p.size * (0.55 + (1 - k) * 0.9);
+      const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, Math.max(1, r));
+      g.addColorStop(0, 'rgba(' + p.color + ',.95)');
+      g.addColorStop(0.45, 'rgba(' + p.color + ',.35)');
+      g.addColorStop(1, 'rgba(' + p.color + ',0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, Math.max(1, r), 0, TAU);
+      ctx.fill();
+    } else if (p.type === 'spark') {
+      ctx.strokeStyle = 'rgba(' + p.color + ',1)';
+      ctx.lineWidth = Math.max(0.6, p.size);
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(p.x - p.vx * 0.018, p.y - p.vy * 0.018);
+      ctx.stroke();
+    } else if (p.type === 'ring') {
+      const prog = 1 - k;
+      const r = lerp(p.r0, p.r1, prog);
+      ctx.strokeStyle = 'rgba(' + p.color + ',' + (k * 0.7) + ')';
+      ctx.lineWidth = 2 + k * 2.5;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, Math.max(0.5, r), 0, TAU);
+      ctx.stroke();
+    }
+  }
+
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'source-over';
+}
+
+function drawShells() {
+  if (!game.shells.length) return;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  for (const s of game.shells) {
+    const g = ctx.createLinearGradient(s.px, s.py, s.x, s.y);
+    g.addColorStop(0, 'rgba(255,170,70,0)');
+    g.addColorStop(0.65, 'rgba(255,190,110,.5)');
+    g.addColorStop(1, 'rgba(255,232,180,.9)');
+    ctx.strokeStyle = g;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(s.px, s.py);
+    ctx.lineTo(s.x, s.y);
+    ctx.stroke();
+    ctx.fillStyle = '#ffe9c0';
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, 2.6, 0, TAU);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawFloaters() {
+  if (!game.floaters.length) return;
+  ctx.save();
+  ctx.textAlign = 'center';
+  ctx.font = '700 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+  for (const f of game.floaters) {
+    const k = clamp(f.life / f.maxLife, 0, 1);
+    ctx.globalAlpha = k;
+    ctx.fillStyle = f.color;
+    ctx.shadowColor = 'rgba(0,0,0,.7)';
+    ctx.shadowBlur = 4;
+    ctx.fillText(f.text, f.x, f.y);
+  }
+  ctx.restore();
+}
+
+function drawTurret(ang) {
+  const x = view.turret.x;
+  const y = view.turret.y;
+  const sc = view.turret.scale || 1;
+  const recoil = game.recoil * 7;
+
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(sc, sc);
+
+  // ground shadow
+  ctx.fillStyle = 'rgba(0,0,0,.22)';
+  ctx.beginPath();
+  ctx.ellipse(0, 26, 50, 14, 0, 0, TAU);
+  ctx.fill();
+
+  // sandbags
+  for (let i = -4; i <= 4; i++) {
+    const bx = i * 16;
+    const by = 20 + Math.abs(i) * 2.2;
+    ctx.fillStyle = i % 2 === 0 ? '#8a7958' : '#7b6b4d';
+    ctx.beginPath();
+    ctx.ellipse(bx, by, 11.5, 7, i * 0.08, 0, TAU);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(60,48,30,.5)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+  for (let i = -3; i <= 3; i++) {
+    const bx = i * 17 + 8;
+    const by = 10 + Math.abs(i) * 1.6;
+    ctx.fillStyle = i % 2 === 0 ? '#81714f' : '#8f7f5d';
+    ctx.beginPath();
+    ctx.ellipse(bx, by, 11, 6.5, 0, 0, TAU);
+    ctx.fill();
+  }
+
+  // base ring
+  const baseGrad = ctx.createRadialGradient(-6, -6, 2, 0, 0, 30);
+  baseGrad.addColorStop(0, '#556569');
+  baseGrad.addColorStop(1, '#263337');
+  ctx.fillStyle = baseGrad;
+  ctx.beginPath();
+  ctx.arc(0, -4, 27, 0, TAU);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(12,18,20,.8)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // rotating barrel group
+  ctx.save();
+  ctx.rotate(ang);
+  ctx.translate(-recoil, 0);
+
+  // barrel
+  const bg = ctx.createLinearGradient(0, -7, 0, 7);
+  bg.addColorStop(0, '#849aa1');
+  bg.addColorStop(0.45, '#46585e');
+  bg.addColorStop(1, '#202b2f');
+  ctx.fillStyle = bg;
+  ctx.fillRect(10, -5.5, 52, 11);
+  ctx.strokeStyle = 'rgba(10,16,18,.75)';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(10, -5.5, 52, 11);
+
+  // barrel bands
+  ctx.fillStyle = '#2b383d';
+  ctx.fillRect(28, -7, 4, 14);
+  ctx.fillRect(46, -7, 3, 14);
+
+  // muzzle brake
+  ctx.fillStyle = '#33444a';
+  ctx.fillRect(61, -8, 9, 16);
+  ctx.fillStyle = '#172125';
+  ctx.fillRect(63, -5, 2, 10);
+  ctx.fillRect(67, -5, 2, 10);
+
+  ctx.restore();
+
+  // shield dome
+  const sg = ctx.createLinearGradient(0, -36, 0, 4);
+  sg.addColorStop(0, '#61757b');
+  sg.addColorStop(0.6, '#3a4a50');
+  sg.addColorStop(1, '#243136');
+  ctx.fillStyle = sg;
+  ctx.beginPath();
+  ctx.arc(0, -4, 31, Math.PI * 1.04, Math.PI * 1.96);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(200,220,220,.22)';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  // shield rivets
+  ctx.fillStyle = 'rgba(190,210,210,.35)';
+  for (let i = 0; i < 5; i++) {
+    const a = Math.PI + 0.28 + i * (Math.PI - 0.56) / 4;
+    ctx.beginPath();
+    ctx.arc(Math.cos(a) * 25, -4 + Math.sin(a) * 25, 1.4, 0, TAU);
+    ctx.fill();
+  }
+
+  // pivot cap
+  ctx.fillStyle = '#4a5b61';
+  ctx.beginPath();
+  ctx.arc(0, -4, 9, 0, TAU);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(12,18,20,.8)';
+  ctx.stroke();
+
+  // barrel tip glow / muzzle flash
+  if (game.muzzle > 0) {
+    const mx = Math.cos(ang) * 68;
+    const my = Math.sin(ang) * 68 - 4;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const g = ctx.createRadialGradient(mx, my, 0, mx, my, 42 * game.muzzle);
+    g.addColorStop(0, 'rgba(255,240,190,' + (0.9 * game.muzzle) + ')');
+    g.addColorStop(0.4, 'rgba(255,170,70,' + (0.5 * game.muzzle) + ')');
+    g.addColorStop(1, 'rgba(255,120,40,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(mx, my, 42 * game.muzzle, 0, TAU);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  ctx.restore();
+}
+
+function drawCrosshair() {
+  if (game.state === 'menu' || game.state === 'gameover') return;
+
+  const x = input.aim.x;
+  const y = input.aim.y;
+  let hot = false;
+  if (game.state === 'playing') {
+    for (const e of game.enemies) {
+      if (!e.dead && dist(e.x, e.y, x, y) < e.r + 20) { hot = true; break; }
+    }
+  }
+  const col = hot ? 'rgba(255,96,72,.95)' : 'rgba(255,226,180,.82)';
+
+  ctx.save();
+  ctx.strokeStyle = col;
+  ctx.fillStyle = col;
+  ctx.lineWidth = 1.4;
+
+  ctx.beginPath();
+  ctx.arc(x, y, 11, 0, TAU);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(x, y, 1.7, 0, TAU);
+  ctx.fill();
+
+  for (let i = 0; i < 4; i++) {
+    const a = i * Math.PI / 2 + Math.PI / 4;
+    const x1 = x + Math.cos(a) * 15;
+    const y1 = y + Math.sin(a) * 15;
+    const x2 = x + Math.cos(a) * 21;
+    const y2 = y + Math.sin(a) * 21;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+  }
+
+  if (game.reloading) {
+    const p = 1 - clamp(game.reloadT / CONFIG.weapon.reloadTime, 0, 1);
+    ctx.strokeStyle = 'rgba(255,179,71,.95)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(x, y, 18, -Math.PI / 2, -Math.PI / 2 + TAU * p);
+    ctx.stroke();
+  }
+
+  ctx.restore();
+}
+
+function drawScreenOverlay() {
+  ctx.fillStyle = view.vignette;
+  ctx.fillRect(0, 0, view.w, view.h);
+
+  if (game.hurtFlash > 0 && game.state === 'playing') {
+    ctx.fillStyle = 'rgba(255,42,20,' + (game.hurtFlash * 0.2) + ')';
+    ctx.fillRect(0, 0, view.w, view.h);
+  }
+
+  if (game.state === 'playing' && game.health < game.maxHealth * 0.3) {
+    const pulse = 0.5 + Math.sin(game.visualTime * 5) * 0.2;
+    ctx.save();
+    ctx.globalAlpha = pulse;
+    ctx.fillStyle = view.healthVignette;
+    ctx.fillRect(0, 0, view.w, view.h);
+    ctx.restore();
   }
 }
-function syncLrc(time){
-  if(!lrcLines||!lrcLines.length) return;
-  let idx=-1;
-  for(let i=0;i<lrcLines.length;i++){ if(lrcLines[i].t<=time) idx=i; else break; }
-  const curEl=$('lcCur'); if(!curEl) return;
-  const prev=$('lcPrev'), next=$('lcNext');
-  const line = idx>=0 ? lrcLines[idx].text||'♪ ♪ ♪' : '';
-  if(curEl.dataset.k!==line+(idx)){
-    curEl.dataset.k=line+(idx);
-    curEl.textContent=line;
-    prev.textContent = idx>0 ? lrcLines[idx-1].text : '';
-    next.textContent = idx>=0 && idx<lrcLines.length-1 ? lrcLines[idx+1].text : '';
-    prev.className = 'lc near'; next.className='lc near';
+
+function render() {
+  const t = game.visualTime;
+
+  if (game.state === 'menu') {
+    game.aimAngle = -Math.PI / 2 + Math.sin(t * 0.5) * 0.5;
+  }
+
+  ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+  ctx.clearRect(0, 0, view.w, view.h);
+
+  const sh = game.shake;
+  const ox = sh > 0 ? rand(-1, 1) * sh * 0.6 : 0;
+  const oy = sh > 0 ? rand(-1, 1) * sh * 0.6 : 0;
+
+  ctx.save();
+  ctx.translate(ox, oy);
+
+  drawBackground(t);
+
+  // enemies sorted so lower entities draw in front
+  const list = game.enemies.slice().sort((a, b) => a.y - b.y);
+  for (const e of list) e.draw();
+
+  drawTracers();
+  drawParticles();
+  drawShells();
+  drawTurret(game.aimAngle);
+  drawFloaters();
+
+  ctx.restore();
+
+  drawCrosshair();
+  drawScreenOverlay();
+}
+
+/* ============================ UI / STATE ============================ */
+let hudCache = {};
+let bannerTimer = null;
+
+function setText(el, key, value) {
+  if (hudCache[key] !== value) {
+    hudCache[key] = value;
+    el.textContent = value;
   }
 }
 
-/* ================= 音响调节（点击 LED 电平灯弹出） ================= */
-const eqModal = $('eqModal');
-$('vu').addEventListener('click', ()=>{ eqModal.classList.add('show'); });   /* 仅开面板，不动音频图 */
-$('eqClose').onclick = ()=>eqModal.classList.remove('show');
-eqModal.addEventListener('click', e=>{ if(e.target===eqModal) eqModal.classList.remove('show'); });
+function syncHud() {
+  const hp = Math.max(0, Math.ceil(game.health));
+  setText(dom.healthNum, 'hp', String(hp));
+  const hpPct = clamp(game.health / game.maxHealth, 0, 1) * 100;
+  const hpKey = Math.round(hpPct);
+  if (hudCache.hpPct !== hpKey) {
+    hudCache.hpPct = hpKey;
+    dom.healthFill.style.width = hpKey + '%';
+    dom.healthPanel.classList.toggle('low', hpPct <= 30);
+  }
 
-let audioCtx=null, bassNode=null, trebNode=null, eqGain=null, eqOK=true;
-let bassDb=0, trebDb=0;
+  setText(dom.waveNum, 'wave', String(game.wave || 1));
+  setText(dom.scoreNum, 'score', String(game.score));
+  setText(dom.ammoMag, 'mag', String(game.ammo));
+  setText(dom.ammoRes, 'res', String(game.reserve));
+  dom.ammoMag.classList.toggle('empty', game.ammo === 0);
 
-function ensureEQ(){
-  if(audioCtx){ if(audioCtx.state==='suspended') audioCtx.resume(); return; }
-  try{
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if(!AC){ eqOK=false; return; }
-    audioCtx = new AC();
-    const src = audioCtx.createMediaElementSource(audioFx);
-    bassNode = audioCtx.createBiquadFilter(); bassNode.type='lowshelf';  bassNode.frequency.value=220;
-    trebNode = audioCtx.createBiquadFilter(); trebNode.type='highshelf'; trebNode.frequency.value=3200;
-    eqGain   = audioCtx.createGain();
-    src.connect(bassNode); bassNode.connect(trebNode); trebNode.connect(eqGain); eqGain.connect(audioCtx.destination);
-    applyEQ();
-  }catch(err){ eqOK=false; }
-}
-function applyEQ(){
-  if(!audioCtx||!bassNode||!trebNode) return;
-  bassNode.gain.value = bassDb;
-  trebNode.gain.value = trebDb;
-}
-/* 音效开/关 = 在 直连元素 与 WebAudio 元素之间切换：
-   低音/高音归零自动切回直连，后台与灵动岛播放随之恢复 */
-function setFxMode(on){
-  const want = (on && eqOK) ? audioFx : audioMain;
-  if(audio===want) return;
-  const wasPlaying = !audio.paused;
-  const t = audio.currentTime||0;
-  const src = audio.src;
-  if(!src){ audio = want; return; }
-  const vol = audio.volume;
-  audio.pause();
-  want.src = src;
-  want.volume = vol;
-  want.addEventListener('loadedmetadata', ()=>{ try{ want.currentTime=t; }catch(_){} }, {once:true});
-  if(wasPlaying) want.play().catch(e=>{ console.warn('fx 续播失败', e); });
-  audio = want;
-  syncMediaSession(true);
-}
-function updateFxMode(){
-  const needFx = eqOK && (bassDb!==0 || trebDb!==0);
-  if(needFx) ensureEQ();
-  const wasFx = audio===audioFx;
-  setFxMode(needFx);
-  if(wasFx && audio===audioMain) toast('音效已归零，恢复直连播放（后台/灵动岛可用）');
+  if (game.reloading) {
+    dom.reloadBar.classList.add('active');
+    const pct = Math.round((1 - clamp(game.reloadT / CONFIG.weapon.reloadTime, 0, 1)) * 100);
+    if (hudCache.reload !== pct) {
+      hudCache.reload = pct;
+      dom.reloadFill.style.width = pct + '%';
+    }
+    setText(dom.ammoHint, 'hint', 'RELOADING');
+  } else {
+    dom.reloadBar.classList.remove('active');
+    let hint = '';
+    if (game.ammo === 0 && game.reserve === 0) hint = 'OUT OF AMMO';
+    else if (game.ammo === 0) hint = 'R · RELOAD';
+    else if (game.ammo < CONFIG.weapon.magSize) hint = 'R · RELOAD';
+    setText(dom.ammoHint, 'hint', hint);
+  }
 }
 
-/* 通用拖动条 */
-function barBind(barEl, fillEl, onChange){
-  let drag=false;
-  const apply = e=>{
-    const r=barEl.getBoundingClientRect();
-    const p=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));
-    fillEl.style.width=(p*100)+'%';
-    onChange(p);
-  };
-  barEl.addEventListener('pointerdown', e=>{ drag=true; barEl.setPointerCapture(e.pointerId); apply(e); });
-  barEl.addEventListener('pointermove', e=>{ if(drag) apply(e); });
-  barEl.addEventListener('pointerup', ()=>{ drag=false; });
-  return { set(p){ fillEl.style.width=(p*100)+'%'; } };
-}
-function setPresetActive(name){
-  document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on', c.textContent===name));
+function showBanner(title, sub, duration) {
+  dom.banner.innerHTML =
+    '<div class="banner-title">' + title + '</div>' +
+    '<div class="banner-sub">' + (sub || '') + '</div>';
+  dom.banner.classList.remove('show');
+  // force reflow so the transition restarts
+  void dom.banner.offsetWidth;
+  dom.banner.classList.add('show');
+  clearTimeout(bannerTimer);
+  bannerTimer = setTimeout(() => dom.banner.classList.remove('show'), duration || 2200);
 }
 
-const volCtl = barBind($('barVol'), $('fillVol'), p=>{
-  audio.volume = p;
-  $('valVol').textContent = Math.round(p*100);
+function showOverlay(name) {
+  for (const key of Object.keys(overlays)) {
+    overlays[key].classList.toggle('hidden', key !== name);
+  }
+}
+
+function hideOverlays() {
+  for (const key of Object.keys(overlays)) overlays[key].classList.add('hidden');
+}
+
+function updateBestUI() {
+  dom.bestMenu.textContent = String(game.best);
+  dom.bestOver.textContent = String(game.best);
+}
+
+function resetGame() {
+  game.phase = 'idle';
+  game.time = 0;
+  game.score = 0;
+  game.kills = 0;
+  game.wave = 0;
+  game.health = CONFIG.player.maxHealth;
+  game.maxHealth = CONFIG.player.maxHealth;
+  game.ammo = CONFIG.weapon.magSize;
+  game.reserve = CONFIG.weapon.startReserve;
+  game.reloading = false;
+  game.reloadT = 0;
+  game.fireCd = 0;
+  game.recoil = 0;
+  game.muzzle = 0;
+  game.shake = 0;
+  game.hurtFlash = 0;
+  game.enemies.length = 0;
+  game.shells.length = 0;
+  game.particles.length = 0;
+  game.floaters.length = 0;
+  game.tracers.length = 0;
+  game.spawner = null;
+  game.interT = 0;
+  game.diff = { speedMul: 1, hpMul: 1, troops: 3, drops: 2 };
+  input.mouseDown = false;
+  input.keyDown = false;
+  hudCache = {};
+  syncHud();
+}
+
+function startGame() {
+  Sfx.init();
+  Sfx.click();
+  resetGame();
+  game.state = 'playing';
+  hideOverlays();
+  dom.hud.classList.remove('hidden');
+  updateBestUI();
+  startWave(1);
+  syncHud();
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+}
+
+function pauseGame() {
+  if (game.state !== 'playing') return;
+  game.state = 'paused';
+  input.mouseDown = false;
+  input.keyDown = false;
+  showOverlay('pause');
+}
+
+function resumeGame() {
+  if (game.state !== 'paused') return;
+  game.state = 'playing';
+  hideOverlays();
+  Sfx.click();
+  lastTs = 0;
+}
+
+function gameOver() {
+  if (game.state === 'gameover') return;
+  game.state = 'gameover';
+  input.mouseDown = false;
+  input.keyDown = false;
+
+  const isBest = game.score > game.best;
+  if (isBest) {
+    game.best = game.score;
+    saveBest();
+  }
+  dom.goScore.textContent = String(game.score);
+  dom.goWave.textContent = String(Math.max(1, game.wave));
+  dom.goKills.textContent = String(game.kills);
+  dom.newBest.classList.toggle('hidden', !isBest);
+  updateBestUI();
+  dom.hud.classList.add('hidden');
+  showOverlay('gameover');
+  Sfx.gameOver();
+}
+
+function toggleMute() {
+  Sfx.init();
+  Sfx.setMuted(!Sfx.muted);
+  dom.muteBtn.textContent = Sfx.muted ? 'SFX OFF' : 'SFX ON';
+  dom.muteBtn.setAttribute('aria-pressed', String(Sfx.muted));
+}
+
+/* ============================ LOOP ============================ */
+let lastTs = 0;
+
+function frame(ts) {
+  if (!lastTs) lastTs = ts;
+  let dt = (ts - lastTs) / 1000;
+  lastTs = ts;
+  if (!isFinite(dt) || dt < 0) dt = 0;
+  dt = Math.min(dt, 0.05);
+
+  game.visualTime += dt;
+
+  if (game.state === 'playing') {
+    updateGame(dt);
+  } else if (game.state === 'gameover') {
+    game.shake = Math.max(0, game.shake - dt * 26);
+    game.hurtFlash = Math.max(0, game.hurtFlash - dt * 2.2);
+    updateParticles(dt);
+    updateFloaters(dt);
+    updateTracers(dt);
+  }
+
+  render();
+  requestAnimationFrame(frame);
+}
+
+/* ============================ WIRING ============================ */
+function handleKeyDown(e) {
+  const code = e.code;
+
+  if (code === 'Space') {
+    if (game.state === 'playing') {
+      e.preventDefault();
+      if (!e.repeat) {
+        input.keyDown = true;
+        tryFire();
+      }
+    } else if (game.state === 'menu') {
+      e.preventDefault();
+      startGame();
+    } else if (game.state === 'gameover') {
+      e.preventDefault();
+      startGame();
+    }
+    return;
+  }
+
+  if (code === 'Enter') {
+    if (game.state === 'menu' || game.state === 'gameover') {
+      e.preventDefault();
+      startGame();
+    } else if (game.state === 'paused') {
+      e.preventDefault();
+      resumeGame();
+    }
+    return;
+  }
+
+  if (code === 'KeyR') {
+    if (game.state === 'playing') startReload(false);
+    return;
+  }
+
+  if (code === 'KeyP' || code === 'Escape') {
+    if (game.state === 'playing') {
+      e.preventDefault();
+      pauseGame();
+    } else if (game.state === 'paused') {
+      e.preventDefault();
+      resumeGame();
+    }
+    return;
+  }
+
+  if (code === 'KeyM') {
+    toggleMute();
+  }
+}
+
+function handleKeyUp(e) {
+  if (e.code === 'Space') input.keyDown = false;
+}
+
+window.addEventListener('keydown', handleKeyDown);
+window.addEventListener('keyup', handleKeyUp);
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && game.state === 'playing') pauseGame();
 });
-const bassCtl = barBind($('barBass'), $('fillBass'), p=>{
-  bassDb = (p-0.5)*24;
-  $('valBass').textContent = (bassDb>0?'+':'') + Math.round(bassDb);
-  applyEQ(); setPresetActive(''); updateFxMode();
-});
-const trebCtl = barBind($('barTreble'), $('fillTreble'), p=>{
-  trebDb = (p-0.5)*24;
-  $('valTreble').textContent = (trebDb>0?'+':'') + Math.round(trebDb);
-  applyEQ(); setPresetActive(''); updateFxMode();
-});
 
-/* 初始化显示 */
-volCtl.set(audio.volume);
-bassCtl.set(0.5); trebCtl.set(0.5);
-
-/* 预设音效 */
-document.querySelectorAll('.chip').forEach(c=>{
-  c.onclick = ()=>{
-    document.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));
-    c.classList.add('on');
-    bassDb = +c.dataset.bass; trebDb = +c.dataset.treb;
-    bassCtl.set((bassDb/24)+0.5); trebCtl.set((trebDb/24)+0.5);
-    $('valBass').textContent=(bassDb>0?'+':'')+bassDb;
-    $('valTreble').textContent=(trebDb>0?'+':'')+trebDb;
-    applyEQ(); updateFxMode();
-  };
+$('playBtn').addEventListener('click', () => startGame());
+$('againBtn').addEventListener('click', () => startGame());
+$('resumeBtn').addEventListener('click', () => resumeGame());
+$('pauseRestartBtn').addEventListener('click', () => startGame());
+dom.pauseBtn.addEventListener('click', () => {
+  if (game.state === 'playing') pauseGame();
+  else if (game.state === 'paused') resumeGame();
 });
+dom.muteBtn.addEventListener('click', () => toggleMute());
 
-/* 音源不支持跨域处理时给提示 */
-onAudio('error', ()=>{
-  if(!audio.src) return;
-  eqOK = false;
-  $('eqHint').innerHTML = '⚠️ 当前音源不支持跨域音频处理，低音/高音调节对该曲无效（仍可正常播放）。<br>建议使用本地文件或内置免费曲库。';
-  toast('该音源不支持音效调节，仍可正常播放');
-});
+window.addEventListener('resize', resize);
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', resize);
+}
 
+/* ============================ BOOT ============================ */
+resize();
+input.aim.x = view.w / 2;
+input.aim.y = view.h * 0.32;
+updateBestUI();
+syncHud();
+showOverlay('menu');
+requestAnimationFrame(frame);
 </script>
 </body>
 </html>

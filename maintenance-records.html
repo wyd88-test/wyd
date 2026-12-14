@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#e9f1ff">
+<title>保养记录</title>
+<style>
+  :root{
+    --blue:#2f6bff;
+    --ink:#131b2b;
+    --sub:#8a94a8;
+    --line:#e9eef8;
+    --orange:#ff8a00;
+    --green:#0fba81;
+    --amber:#f5a623;
+    --radius:18px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Helvetica Neue","Segoe UI",sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(900px 500px at 50% -12%,#dbe8ff 0%,rgba(219,232,255,0) 62%),
+      linear-gradient(180deg,#eaf1fb 0%,#eef3fa 45%,#e8edf6 100%);
+    display:flex;align-items:center;justify-content:center;
+    -webkit-font-smoothing:antialiased;
+  }
+  button,input{font-family:inherit;border:none;background:none;color:inherit;outline:none}
+  button{cursor:pointer}
+  svg{display:block}
+
+  /* ---------- 应用外框 ---------- */
+  .app{
+    position:relative;
+    width:100%;max-width:420px;
+    height:100dvh;max-height:932px;
+    display:flex;flex-direction:column;
+    overflow:hidden;
+    background:linear-gradient(180deg,#e9f1ff 0%,#f5f8ff 30%,#f7f9fd 100%);
+  }
+  @media (min-width:520px){
+    body{padding:28px}
+    .app{
+      height:880px;
+      border-radius:42px;
+      box-shadow:
+        0 40px 90px -28px rgba(20,50,115,.40),
+        0 0 0 10px #fff,
+        0 0 0 11px rgba(20,50,115,.08);
+    }
+  }
+
+  /* ---------- 顶栏 ---------- */
+  .app-header{
+    flex:0 0 auto;position:relative;z-index:5;
+    display:flex;align-items:center;gap:10px;
+    padding:14px 16px 13px;
+    background:rgba(255,255,255,.72);
+    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    border-bottom:1px solid rgba(47,107,255,.06);
+  }
+  .icon-btn{
+    width:34px;height:34px;border-radius:50%;
+    display:grid;place-items:center;color:#2b3752;
+    background:#fff;border:1px solid rgba(20,50,115,.05);
+    box-shadow:0 2px 8px rgba(20,50,115,.08);
+    transition:transform .16s ease, box-shadow .16s ease;
+  }
+  .icon-btn:active{transform:scale(.92);box-shadow:0 1px 4px rgba(20,50,115,.08)}
+  .app-title{
+    position:absolute;left:50%;transform:translateX(-50%);
+    font-size:17px;font-weight:600;letter-spacing:.4px;white-space:nowrap;
+  }
+  .head-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+  .pill-btn{
+    height:34px;padding:0 12px;border-radius:999px;
+    display:flex;align-items:center;justify-content:center;color:#2b3752;
+    background:#fff;border:1px solid rgba(20,50,115,.05);
+    box-shadow:0 2px 8px rgba(20,50,115,.08);
+    transition:transform .16s ease;
+  }
+  .pill-btn:active{transform:scale(.94)}
+
+  /* ---------- 内容区 ---------- */
+  main{
+    flex:1;overflow-y:auto;overscroll-behavior:contain;
+    padding:16px 16px 22px;
+    scrollbar-width:none;
+  }
+  main::-webkit-scrollbar{display:none}
+
+  /* 积分概览 */
+  .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .stat{
+    position:relative;overflow:hidden;
+    padding:17px 6px 14px;border-radius:16px;text-align:center;color:#fff;
+    box-shadow:0 12px 24px -12px rgba(47,107,255,.55);
+  }
+  .stat::before,
+  .stat::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.16)}
+  .stat::before{width:86px;height:86px;top:-44px;right:-30px}
+  .stat::after{width:46px;height:46px;bottom:-26px;left:-16px;background:rgba(255,255,255,.12)}
+  .stat.blue{background:linear-gradient(150deg,#4f86ff 0%,#2557e8 100%)}
+  .stat.violet{background:linear-gradient(150deg,#9d7dff 0%,#6c4cf5 100%);box-shadow:0 12px 24px -12px rgba(108,76,245,.5)}
+  .stat.green{background:linear-gradient(150deg,#2ed09a 0%,#0aa86f 100%);box-shadow:0 12px 24px -12px rgba(10,168,111,.5)}
+  .stat .num{
+    position:relative;font-size:26px;font-weight:700;line-height:1.05;
+    letter-spacing:-.6px;font-variant-numeric:tabular-nums;
+  }
+  .stat .lbl{
+    position:relative;margin-top:7px;
+    font-size:11.5px;font-weight:500;letter-spacing:.3px;opacity:.92;
+  }
+
+  /* 搜索 */
+  .search{position:relative;margin-top:16px}
+  .search .search-icon{
+    position:absolute;left:14px;top:50%;transform:translateY(-50%);
+    color:#9aa6bd;pointer-events:none;
+  }
+  .search input{
+    width:100%;height:47px;border-radius:14px;
+    background:#fff;padding:0 42px;
+    font-size:14px;color:var(--ink);
+    box-shadow:0 4px 16px -6px rgba(20,50,115,.12);
+    transition:box-shadow .2s ease;
+  }
+  .search input::placeholder{color:#a9b3c6}
+  .search input:focus{box-shadow:0 0 0 3px rgba(47,107,255,.15),0 6px 18px -6px rgba(20,50,115,.14)}
+  .search .clear-btn{
+    position:absolute;right:10px;top:50%;transform:translateY(-50%);
+    width:26px;height:26px;border-radius:50%;
+    display:none;place-items:center;
+    background:#eef2f9;color:#95a1b6;
+  }
+  .search .clear-btn.show{display:grid}
+
+  /* 列表标题 */
+  .list-head{
+    display:flex;align-items:center;justify-content:space-between;
+    margin:20px 2px 11px;
+  }
+  .list-head h2{font-size:13px;font-weight:600;color:#5b6884;letter-spacing:.3px}
+  .list-head .count{font-size:12px;color:#9aa4b8}
+  .list-head .count b{color:var(--blue);font-weight:600}
+
+  /* 记录卡片 */
+  .records{display:flex;flex-direction:column;gap:12px}
+  .record{
+    position:relative;
+    background:#fff;border-radius:var(--radius);
+    padding:16px;
+    box-shadow:0 10px 26px -16px rgba(20,50,115,.28);
+    border:1px solid rgba(20,50,115,.035);
+    animation:rise .42s cubic-bezier(.22,.9,.3,1) both;
+  }
+  @keyframes rise{
+    from{opacity:0;transform:translateY(10px)}
+    to{opacity:1;transform:translateY(0)}
+  }
+  .record-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .plate{
+    display:flex;align-items:center;gap:9px;
+    font-size:19px;font-weight:700;letter-spacing:.5px;
+    font-variant-numeric:tabular-nums;
+  }
+  .dot{
+    width:8px;height:8px;border-radius:50%;flex:0 0 auto;
+    background:var(--green);box-shadow:0 0 0 4px rgba(15,186,129,.12);
+  }
+  .record.is-progress .dot{background:var(--amber);box-shadow:0 0 0 4px rgba(245,166,35,.14)}
+  .badge{
+    flex:0 0 auto;font-size:11.5px;font-weight:600;
+    padding:5px 10px;border-radius:9px;letter-spacing:.2px;white-space:nowrap;
+  }
+  .badge.done{color:#0a9d68;background:#e7f8f0}
+  .badge.progress{color:#b8730a;background:#fff3df}
+
+  .meta{margin-top:13px;display:flex;flex-direction:column;gap:9px}
+  .meta-row{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13.5px}
+  .meta-row .k{color:var(--sub)}
+  .meta-row .v{color:#26324a;font-weight:500;font-variant-numeric:tabular-nums}
+
+  .record-foot{
+    margin-top:14px;padding-top:13px;
+    border-top:1px dashed var(--line);
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+  }
+  .pts{
+    display:inline-flex;align-items:center;gap:5px;
+    padding:5px 10px;border-radius:999px;
+    background:#eaf1ff;color:var(--blue);
+    font-size:12px;font-weight:600;
+    font-variant-numeric:tabular-nums;
+  }
+  .pts svg{opacity:.85}
+  .amount{
+    color:var(--orange);font-size:19px;font-weight:700;
+    letter-spacing:-.3px;font-variant-numeric:tabular-nums;
+  }
+  .amount .cur{font-size:13px;font-weight:600;margin-right:1px}
+
+  /* 空状态 */
+  .empty{
+    display:none;flex-direction:column;align-items:center;justify-content:center;
+    padding:46px 0 34px;color:#a2adc1;
+  }
+  .empty.show{display:flex}
+  .empty .circle{
+    width:56px;height:56px;border-radius:50%;display:grid;place-items:center;
+    background:#fff;box-shadow:0 8px 20px -12px rgba(20,50,115,.25);color:#b9c4d8;
+  }
+  .empty p{margin-top:12px;font-size:13px}
+
+  /* 分页 */
+  .pager{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    margin-top:16px;padding:0 2px;
+  }
+  .pager button{
+    display:inline-flex;align-items:center;gap:5px;
+    height:36px;padding:0 14px;border-radius:999px;
+    background:#fff;border:1px solid #e5ecf8;color:#3a4763;
+    font-size:13px;font-weight:500;
+    box-shadow:0 2px 8px rgba(20,50,115,.05);
+    transition:transform .15s ease, background .15s ease;
+  }
+  .pager button:active:not(:disabled){transform:scale(.95);background:#f7faff}
+  .pager button:disabled{color:#c3cbda;background:#f1f5fb;border-color:transparent;box-shadow:none;cursor:default}
+  .pager-info{font-size:12.5px;color:#8a94a8;white-space:nowrap;letter-spacing:.2px}
+  .pager-info b{color:#3a4763;font-weight:600}
+
+  /* 底部合计 */
+  .summary{
+    flex:0 0 auto;
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:13px 18px calc(13px + env(safe-area-inset-bottom));
+    background:rgba(255,255,255,.94);
+    backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+    border-top:1px solid rgba(20,50,115,.06);
+    box-shadow:0 -10px 26px -20px rgba(20,50,115,.35);
+  }
+  .summary .label{font-size:15.5px;font-weight:600;letter-spacing:.2px}
+  .summary .hint{margin-top:3px;font-size:11.5px;color:#9aa4b8}
+  .summary .right{text-align:right}
+  .summary .total{
+    font-size:24px;font-weight:700;color:var(--orange);
+    letter-spacing:-.6px;font-variant-numeric:tabular-nums;line-height:1.1;
+  }
+  .summary .total .cur{font-size:15px;font-weight:600;margin-right:1px}
+  .summary .cap{margin-top:3px;font-size:11.5px;color:#9aa4b8}
+</style>
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <button class="icon-btn" type="button" aria-label="返回">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <h1 class="app-title">保养记录</h1>
+      <div class="head-right">
+        <button class="pill-btn" type="button" aria-label="更多">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+        </button>
+        <button class="icon-btn" type="button" aria-label="筛选">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="stats" aria-label="积分概览">
+        <div class="stat blue">
+          <div class="num">118</div>
+          <div class="lbl">累计积分</div>
+        </div>
+        <div class="stat violet">
+          <div class="num">-75</div>
+          <div class="lbl">可用积分</div>
+        </div>
+        <div class="stat green">
+          <div class="num">-100</div>
+          <div class="lbl">已结算积分</div>
+        </div>
+      </section>
+
+      <div class="search">
+        <span class="search-icon">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.2-3.2"/></svg>
+        </span>
+        <input id="searchInput" type="search" placeholder="搜索车牌 / 名字" autocomplete="off" aria-label="搜索车牌或名字">
+        <button class="clear-btn" id="clearBtn" type="button" aria-label="清空搜索">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+
+      <div class="list-head">
+        <h2>保养记录</h2>
+        <span class="count" id="listCount"></span>
+      </div>
+
+      <section class="records" id="records"></section>
+
+      <div class="empty" id="emptyState">
+        <div class="circle">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13h4l2 3h4l2-3h4"/><path d="M5 5h14l1 8v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-5z"/></svg>
+        </div>
+        <p>没有找到匹配的保养记录</p>
+      </div>
+
+      <nav class="pager" id="pager" aria-label="分页">
+        <button type="button" disabled>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+          上一页
+        </button>
+        <span class="pager-info">第 <b>1</b> / <b>1</b> 页 · 共 <b id="totalCount">4</b> 条</span>
+        <button type="button" disabled>
+          下一页
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </nav>
+    </main>
+
+    <footer class="summary">
+      <div>
+        <div class="label">合计</div>
+        <div class="hint">按当前筛选条件统计</div>
+      </div>
+      <div class="right">
+        <div class="total"><span class="cur">¥</span><span id="totalAmount">1430.00</span></div>
+        <div class="cap">消费金额</div>
+      </div>
+    </footer>
+  </div>
+
+<script>
+  const records = [
+    { plate: '粤A12345', status: 'done',     statusText: '已完成',   id: 'R0011', owner: '张三',   date: '2026-11-17', points: 25, amount: 500 },
+    { plate: '粤B55667', status: 'done',     statusText: '已完成',   id: 'R015',  owner: '罗十七', date: '2026-05-23', points: 15, amount: 150 },
+    { plate: '粤B44556', status: 'progress', statusText: '正在维修', id: 'R023',  owner: '陈小北', date: '2026-12-02', points: 20, amount: 480 },
+    { plate: '粤A88990', status: 'done',     statusText: '已完成',   id: 'R008',  owner: '陈海',   date: '2026-08-09', points: 30, amount: 300 }
+  ];
+
+  const recordsEl = document.getElementById('records');
+  const searchInput = document.getElementById('searchInput');
+  const clearBtn = document.getElementById('clearBtn');
+  const listCount = document.getElementById('listCount');
+  const totalCount = document.getElementById('totalCount');
+  const totalAmount = document.getElementById('totalAmount');
+  const emptyState = document.getElementById('emptyState');
+  const pager = document.getElementById('pager');
+
+  const money = n => n.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false });
+
+  function render(keyword = '') {
+    const kw = keyword.trim().toLowerCase();
+    const list = records.filter(r =>
+      !kw ||
+      r.plate.toLowerCase().includes(kw) ||
+      r.owner.toLowerCase().includes(kw) ||
+      r.id.toLowerCase().includes(kw)
+    );
+
+    recordsEl.innerHTML = list.map((r, i) => `
+      <article class="record ${r.status === 'progress' ? 'is-progress' : ''}" style="animation-delay:${i * 40}ms">
+        <div class="record-head">
+          <div class="plate"><span class="dot"></span>${r.plate}</div>
+          <span class="badge ${r.status}">${r.statusText}</span>
+        </div>
+        <div class="meta">
+          <div class="meta-row"><span class="k">维修ID</span><span class="v">${r.id}</span></div>
+          <div class="meta-row"><span class="k">车主</span><span class="v">${r.owner}</span></div>
+          <div class="meta-row"><span class="k">保养日期</span><span class="v">${r.date}</span></div>
+        </div>
+        <div class="record-foot">
+          <span class="pts">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            积分 +${r.points}
+          </span>
+          <span class="amount"><span class="cur">¥</span>${money(r.amount)}</span>
+        </div>
+      </article>
+    `).join('');
+
+    const total = list.reduce((sum, r) => sum + r.amount, 0);
+    totalAmount.textContent = money(total);
+    totalCount.textContent = list.length;
+    listCount.innerHTML = `共 <b>${list.length}</b> 条`;
+    emptyState.classList.toggle('show', list.length === 0);
+    pager.style.display = list.length === 0 ? 'none' : 'flex';
+    clearBtn.classList.toggle('show', !!kw);
+  }
+
+  searchInput.addEventListener('input', e => render(e.target.value));
+  clearBtn.addEventListener('click', () => {
+    searchInput.value = '';
+    render('');
+    searchInput.focus();
+  });
+
+  render();
+</script>
+</body>
+</html>

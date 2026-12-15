@@ -95,9 +95,10 @@ main{
   align-items:center;
   justify-content:space-between;
   gap:18px;
-  padding:18px;
-  background:var(--surface);
-  border:1px solid var(--line);
+  padding:17px 18px 18px;
+  background:linear-gradient(180deg,#F7FAFF 0%,#F1F5FE 100%);
+  border:1px solid #E3EAF7;
+  border-top:2px solid var(--brand);
   border-radius:16px;
 }
 .wallet-main{min-width:0}
@@ -129,10 +130,10 @@ main{
 .wallet-side{
   flex:none;
   padding-left:18px;
-  border-left:1px solid var(--line);
+  border-left:1px solid #DCE5F5;
   display:flex;
   flex-direction:column;
-  gap:10px;
+  gap:9px;
 }
 .side-row{
   display:flex;
@@ -142,6 +143,11 @@ main{
   font-size:11.5px;
   color:var(--muted);
   white-space:nowrap;
+}
+.side-row + .side-row{
+  margin-top:1px;
+  padding-top:9px;
+  border-top:1px solid #E5ECF9;
 }
 .side-row b{
   font-size:15px;

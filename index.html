@@ -6,390 +6,394 @@
 <meta data-page-node-id="8FbqdeadMeh7tSUOknnsfe" content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport">
 <meta data-page-node-id="Qc8bnoC4TYvHBBgHXrVydr" content="yes" name="apple-mobile-web-app-capable">
 <meta data-page-node-id="cafw2akTlH1RaTaH0Njs5t" content="black-translucent" name="apple-mobile-web-app-status-bar-style">
-<meta data-page-node-id="hXoFDnfLLkNANX4z7NKogi" content="#f5f6f7" name="theme-color">
-<meta data-page-node-id="r4baJie4QZ3wi41PXpb9Iy" content="清爽简约的卡带音乐播放器：导入本地歌曲、同名歌词自动配对、在线免费曲库搜索、逐行同步歌词。" name="description">
-<meta data-page-node-id="iHxV1RuR8U7WBXCZ8V1d3A" content="云音 · 简约卡带音乐播放器" property="og:title">
-<meta data-page-node-id="7ztdlCzfffhlwvKrpBaPxe" content="清爽简约的卡带音乐播放器，导入本地歌曲即可播放，歌词本地优先、逐行同步。" property="og:description">
+<meta data-page-node-id="hXoFDnfLLkNANX4z7NKogi" content="#12141c" name="theme-color">
+<meta data-page-node-id="r4baJie4QZ3wi41PXpb9Iy" content="复古卡带机风格的音乐播放器：导入本地歌曲、同名歌词自动配对、在线免费曲库搜索、逐行同步歌词。" name="description">
+<meta data-page-node-id="iHxV1RuR8U7WBxCZ8V1d3A" content="云音卡带机 · 复古音乐播放器" property="og:title">
+<meta data-page-node-id="7ztdlCzfffhlwvKrpBaPxe" content="复古卡带机风格的音乐播放器，导入本地歌曲即可播放，歌词本地优先、逐行同步。" property="og:description">
 <meta data-page-node-id="ptSEmnDttKbbqgiRL2sl01" content="website" property="og:type">
 <title data-page-node-id="RYKs6dvisw2xCgar7d3U1J" data-pnid-children="oYbqOpYmGVN5R162CbgYaj">云音 · 卡带录音机音乐播放器</title>
 <style data-page-node-id="xJsfHPaseovX0obRATJss5" data-pnid-children="DwMvH2IlaPc39jBNrtdJ7y">
 :root{
-  --bg:#f5f6f7;
-  --surface:#ffffff;
-  --surface2:#fafbfc;
-  --ink:#16181d;
-  --sub:#7b828d;
-  --muted:#a7adb7;
-  --line:#e8ebee;
-  --accent:#0fa595;
-  --accent-soft:#e9f6f4;
-  --accent-deep:#0b7d72;
-  --green:#0fa595;
-  --amber:#e2b45f;
-  --red:#e07a72;
-  --shadow-sm:0 1px 2px rgba(16,24,40,.05);
-  --shadow-md:0 12px 40px rgba(16,24,40,.07);
-  /* 转轮一圈耗时 */
+  --bg:#12141c; --bg2:#1a1d29; --card:#1e2230; --card2:#262b3b;
+  --text:#e8eaf2; --sub:#8a91a8; --accent:#6c8cff; --accent2:#9b7bff;
+  --green:#4cd48b; --red:#ff6b81; --amber:#ffc94d; --border:#2c3245;
+  --box:#2a2e3d; --box2:#33384a; --screen:#0d1a12;
+  /* 转轮一圈耗时：3 秒（≈20 rpm，接近真实卡带的慢速走带） */
   --reel-turn:3s;
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
-body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Segoe UI",Roboto,sans-serif;
-  background:var(--bg);color:var(--ink);height:100vh;height:100dvh;overflow:hidden;
-  display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",Roboto,sans-serif;
+  background:linear-gradient(160deg,#12141c 0%,#171a26 100%);color:var(--text);
+  height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
 button{font-family:inherit;border:none;background:none;color:inherit;cursor:pointer}
 input{font-family:inherit}
-::selection{background:var(--accent-soft)}
-::-webkit-scrollbar{width:8px;height:8px}
-::-webkit-scrollbar-thumb{background:#dfe3e8;border-radius:4px;border:2px solid transparent;background-clip:content-box}
-::-webkit-scrollbar-thumb:hover{background:#cfd5dc;background-clip:content-box}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-thumb{background:#39415a;border-radius:3px}
 
 /* ---------- 顶栏 ---------- */
-header{display:flex;align-items:center;gap:10px;padding:12px 22px;border-bottom:1px solid var(--line);
-  background:var(--surface);flex-shrink:0;z-index:20}
-.logo{display:flex;align-items:center;gap:9px;font-weight:650;font-size:16px;letter-spacing:-.01em;white-space:nowrap}
-.logo .icon{width:30px;height:30px;border-radius:9px;background:var(--ink);color:#fff;
-  display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.logo .icon svg{width:17px;height:17px;display:block}
-.logo .sub{font-size:10px;font-weight:500;color:var(--muted);letter-spacing:.14em;margin-left:1px}
+header{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border);flex-shrink:0}
+.logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:17px;white-space:nowrap}
+.logo .icon{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--accent2));
+  display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
 .spacer{flex:1;min-width:8px}
-.hbtn{padding:8px 14px;border-radius:10px;background:var(--surface);font-size:13px;color:var(--ink);
-  border:1px solid var(--line);display:inline-flex;align-items:center;gap:7px;transition:.16s;white-space:nowrap}
-.hbtn svg{width:15px;height:15px;flex-shrink:0;opacity:.7}
-.hbtn:hover{background:var(--surface2);border-color:#d5dae0}
-.hbtn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
-.hbtn.primary svg{opacity:.9}
-.hbtn.primary:hover{background:#000;border-color:#000}
+.hbtn{padding:8px 14px;border-radius:9px;background:var(--card);font-size:13px;color:var(--text);
+  border:1px solid var(--border);display:flex;align-items:center;gap:6px;transition:.15s;white-space:nowrap}
+.hbtn:hover{background:var(--card2);border-color:var(--accent)}
+.hbtn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:#fff}
 
 /* ---------- 主体 ---------- */
-main{flex:1;display:flex;overflow:hidden;min-height:0}
+main{flex:1;display:flex;overflow:hidden}
 .pane{display:flex;flex-direction:column;overflow:hidden}
-/* 播放列表：右侧抽屉 */
-#listPane{position:fixed;top:0;right:0;bottom:0;width:min(380px,90vw);z-index:80;display:flex;
-  background:var(--surface);border-left:1px solid var(--line);
-  box-shadow:-24px 0 60px rgba(16,24,40,.10);
-  transform:translateX(105%);transition:transform .3s cubic-bezier(.4,0,.2,1)}
+/* 播放列表：右侧抽屉弹层 */
+#listPane{position:fixed;top:0;right:0;bottom:0;width:min(360px,88vw);z-index:80;
+  background:var(--bg2);border-left:1px solid var(--border);
+  box-shadow:-14px 0 40px rgba(0,0,0,.55);
+  transform:translateX(105%);transition:transform .28s cubic-bezier(.4,0,.2,1)}
 #listPane.open{transform:none}
-.list-mask{position:fixed;inset:0;background:rgba(18,23,31,.28);z-index:70;backdrop-filter:blur(2px);
-  opacity:0;pointer-events:none;transition:opacity .3s}
+.list-mask{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:70;
+  opacity:0;pointer-events:none;transition:opacity .28s}
 .list-mask.show{opacity:1;pointer-events:auto}
 .list-close{color:var(--sub)}
-.list-close:hover{color:var(--red);border-color:#f0cdc9}
+.list-close:hover{color:var(--text);border-color:var(--red)}
 #recPane{flex:1;min-width:0}
-.pane-head{padding:18px 20px 10px;font-size:12px;color:var(--sub);display:flex;align-items:center;gap:8px;
-  letter-spacing:.04em;flex-shrink:0;white-space:nowrap;overflow:hidden}
+.pane-head{padding:12px 16px 8px;font-size:13px;color:var(--sub);display:flex;align-items:center;gap:8px;
+  flex-shrink:0;white-space:nowrap;overflow:hidden}
 .pane-head .tools{margin-left:auto;display:flex;gap:6px}
-.mini{padding:5px 11px;border-radius:8px;background:var(--surface);border:1px solid var(--line);
-  font-size:12px;color:var(--sub);transition:.16s}
-.mini:hover{color:var(--ink);border-color:#d5dae0;background:var(--surface2)}
+.mini{padding:4px 10px;border-radius:7px;background:var(--card);border:1px solid var(--border);font-size:12px;color:var(--sub)}
+.mini:hover{color:var(--text);border-color:var(--accent)}
+#listToggle{cursor:pointer;user-select:none;border-radius:8px}
+#listToggle:hover{color:var(--text)}
+#listArrow{display:inline-block;font-size:12px;color:var(--accent)}
+#listArrow.closed{color:var(--sub)}
 
 /* 歌曲列表 */
-#songList{flex:1;overflow-y:auto;padding:2px 12px 16px}
-.song{display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:12px;cursor:pointer;transition:.16s}
-.song:hover{background:var(--surface2)}
-.song.active{background:var(--accent-soft)}
-.song .cov{width:40px;height:40px;border-radius:10px;flex-shrink:0;background:var(--surface2);
-  border:1px solid var(--line);display:flex;align-items:center;justify-content:center;
-  font-size:16px;overflow:hidden;color:var(--muted)}
+#songList{flex:1;overflow-y:auto;padding:4px 10px 10px}
+.song{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:11px;cursor:pointer;transition:.15s}
+.song:hover{background:var(--card)}
+.song.active{background:linear-gradient(90deg,rgba(108,140,255,.18),rgba(155,123,255,.10))}
+.song .cov{width:42px;height:42px;border-radius:9px;flex-shrink:0;background:var(--card2);
+  display:flex;align-items:center;justify-content:center;font-size:18px;overflow:hidden;color:var(--sub)}
 .song .cov img{width:100%;height:100%;object-fit:cover}
 .song .meta{flex:1;min-width:0}
 .song .t{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.song.active .t{color:var(--accent-deep);font-weight:600}
+.song.active .t{color:var(--accent)}
 .song .a{font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
-.song .tag{font-size:10px;padding:2px 8px;border-radius:99px;background:var(--surface2);
-  border:1px solid var(--line);color:var(--sub);flex-shrink:0}
-.song .del{opacity:0;color:var(--muted);font-size:13px;padding:4px 6px;transition:.16s;border-radius:6px}
+.song .tag{font-size:10px;padding:2px 7px;border-radius:99px;background:var(--card2);color:var(--sub);flex-shrink:0}
+.song .del{opacity:0;color:var(--sub);font-size:14px;padding:4px;transition:.15s}
 .song:hover .del{opacity:1}
-.song .del:hover{color:var(--red);background:#fdf1f0}
-.empty{padding:64px 24px;text-align:center;color:var(--sub);font-size:13px;line-height:2}
-.empty .big{font-size:26px;color:#c9ced6;margin-bottom:6px}
+.song .del:hover{color:var(--red)}
+.empty{padding:50px 20px;text-align:center;color:var(--sub);font-size:13px;line-height:2}
+.empty .big{font-size:42px;opacity:.5}
 
-/* ---------- 播放器主体 ---------- */
-.rec-wrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;
-  padding:20px 24px 24px;overflow-y:auto}
-.boombox{width:100%;max-width:620px;height:100%;max-height:820px;flex-shrink:0;
-  display:flex;flex-direction:column;background:var(--surface);
-  border:1px solid var(--line);border-radius:24px;padding:20px 22px 14px;
-  box-shadow:var(--shadow-md);overflow:hidden;user-select:none}
-.bb-top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
-.bb-brand{font-size:11px;font-weight:700;letter-spacing:.22em;color:var(--ink)}
-.bb-brand small{display:block;font-size:8.5px;letter-spacing:.18em;color:var(--muted);font-weight:500;margin-top:3px}
-.bb-power{display:flex;align-items:center}
-/* 电源键：停止=描边，播放=实心主题色 */
-.pwr{width:30px;height:30px;border-radius:50%;font-size:12px;cursor:pointer;flex-shrink:0;
-  display:flex;align-items:center;justify-content:center;transition:.2s;
-  background:var(--surface);border:1px solid var(--line);color:var(--sub)}
-.pwr svg{width:13px;height:13px;display:block}
-.pwr:hover{color:var(--ink);border-color:#d5dae0}
-.pwr.on{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 0 0 4px var(--accent-soft)}
+/* ---------- 卡带录音机 ---------- */
+.rec-wrap{flex:1;min-height:0;display:flex;align-items:stretch;padding:8px 20px 12px;overflow-y:auto}
+.boombox{width:100%;max-width:640px;flex-shrink:0;margin:0 auto;height:100%;
+  display:flex;flex-direction:column;
+  background:linear-gradient(175deg,var(--box2),var(--box));
+  border-radius:22px;padding:18px 20px 16px;border:1px solid #3d4358;overflow:hidden;
+  box-shadow:0 20px 50px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.08);user-select:none}
+.bb-top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.bb-brand{font-size:12px;font-weight:800;letter-spacing:3px;color:#9aa3bf}
+.bb-brand small{display:block;font-size:8px;letter-spacing:2px;color:#5b627a;font-weight:600}
+.bb-power{margin-left:auto;display:flex;align-items:center}
+/* 电源播放按钮：停止=红色，播放=绿色 */
+.pwr{width:27px;height:27px;border-radius:50%;font-size:12px;color:#fff;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:.25s;border:none;
+  background:radial-gradient(circle at 35% 30%,#ff8585,#d92b3a);
+  box-shadow:0 0 10px rgba(255,90,90,.55), inset 0 1px 3px rgba(255,255,255,.35)}
+.pwr.on{background:radial-gradient(circle at 35% 30%,#8dffc0,#1db56b);
+  box-shadow:0 0 16px rgba(60,230,150,.75), inset 0 2px 4px rgba(255,255,255,.4)}
 .pwr:active{transform:scale(.94)}
 
-/* 电平灯 */
-.vu{display:flex;align-items:flex-end;gap:3px;height:auto;background:var(--surface2);
-  border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:14px;
-  cursor:pointer;transition:border-color .2s}
-.vu:hover{border-color:#cfd6dc}
+/* LED 电平灯 */
+/* LED 电平灯：高度随灯格自适应，避免被裁切 */
+.vu{display:flex;align-items:flex-end;gap:4px;height:auto;background:#14161f;border-radius:10px;
+  padding:10px;border:1px solid #3d4358;margin-bottom:12px;cursor:pointer;transition:border-color .2s}
+.vu:hover{border-color:var(--accent)}
 .vu .seg{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;height:auto}
-.vu .seg i{display:block;border-radius:2px;height:4px;background:#eceef1;transition:background .1s}
-.vu .seg i.lit.g{background:#a6ded7}
-.vu .seg i.lit.y{background:#4fc4b6}
-.vu .seg i.lit.r{background:var(--accent)}
-.vu.idle .seg i.lit{background:#eceef1}
+.vu .seg i{display:block;border-radius:1.5px;height:5px;background:#262b3d;transition:background .1s}
+.vu .seg i.lit.g{background:var(--green);box-shadow:0 0 5px rgba(76,212,139,.8)}
+.vu .seg i.lit.y{background:var(--amber);box-shadow:0 0 5px rgba(255,201,77,.8)}
+.vu .seg i.lit.r{background:var(--red);box-shadow:0 0 5px rgba(255,107,129,.8)}
+.vu.idle .seg i.lit{background:#262b3d;box-shadow:none}
 
-/* 歌词面板 */
-.screen{background:var(--surface2);border:1px solid var(--line);border-radius:16px;
-  padding:0;flex:1 1 160px;min-height:160px;overflow:hidden;position:relative;margin-bottom:16px}
+/* 歌词屏幕（卡带中间）——固定高度，内容更新不引起位移 */
+.screen{background:linear-gradient(180deg,#0c1610,#0a130e);border-radius:12px;border:2px solid #3d4358;
+  padding:0;height:auto;flex:1 1 150px;min-height:150px;overflow:hidden;position:relative;margin-bottom:14px;
+  box-shadow:inset 0 0 30px rgba(0,255,170,.05)}
+.screen::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px)}
+/* 歌词内容层（与状态标签分离，避免被重绘覆盖） */
 .sc-body{position:absolute;inset:0}
-.lrc-tag{position:absolute;left:14px;top:10px;z-index:3;pointer-events:none;text-align:left;
-  font-size:10px;line-height:1.4;letter-spacing:.06em;color:var(--muted);
+/* 歌词匹配状态：歌词板左上角 */
+.lrc-tag{position:absolute;left:10px;top:5px;z-index:3;pointer-events:none;text-align:left;
+  font-size:10px;line-height:1.4;letter-spacing:.4px;color:#4a9d74;opacity:.9;
   max-width:50%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lrc-tag:empty{display:none}
-.lrc-retry{position:absolute;right:10px;top:8px;z-index:4;height:22px;padding:0 9px;
-  font-size:10px;line-height:1;border-radius:11px;color:var(--sub);cursor:pointer;
-  background:var(--surface);border:1px solid var(--line);transition:.18s;white-space:nowrap}
-.lrc-retry:hover{background:var(--accent-soft);border-color:#cbeae5;color:var(--accent-deep)}
-.screen .inner{height:100%;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:26px 22px}
-.lc{font-size:13px;line-height:1.55;color:#c2c7ce;text-align:center;white-space:nowrap;
+/* 重新搜索按钮：歌词板右上角 */
+.lrc-retry{position:absolute;right:8px;top:4px;z-index:4;height:18px;padding:0 7px;
+  font-size:10px;line-height:1;border-radius:9px;color:#7fe0b0;cursor:pointer;
+  background:rgba(110,255,184,.08);border:1px solid rgba(110,255,184,.32);
+  transition:.18s;white-space:nowrap}
+.lrc-retry:hover{background:rgba(110,255,184,.18);color:#aaffcc;border-color:rgba(110,255,184,.6)}
+.screen .inner{height:100%;display:flex;flex-direction:column;justify-content:center;gap:6px;
+  padding:14px 16px}
+.lc{font-size:14px;line-height:1.5;color:#3f8f6b;text-align:center;white-space:nowrap;
   overflow:hidden;text-overflow:ellipsis;transition:.25s}
-.lc.cur{font-size:17px;font-weight:600;color:var(--ink);letter-spacing:-.01em}
-.lc.near{color:#9aa1ab}
-.screen .plain{position:absolute;inset:0;overflow-y:auto;padding:22px 24px;white-space:pre-wrap;
-  font-size:13px;line-height:1.95;color:#5c636e}
+.lc.cur{font-size:16px;font-weight:700;color:#6effb8;text-shadow:0 0 12px rgba(110,255,184,.55)}
+.lc.near{color:#57ab82}
+.lc-far{color:#3f8f6b}
+.screen .plain{position:absolute;inset:0;overflow-y:auto;padding:14px 18px;white-space:pre-wrap;
+  font-size:13px;line-height:1.9;color:#5cc493}
 .screen .hint{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
-  justify-content:center;color:var(--sub);font-size:12px;gap:8px;text-align:center;line-height:1.9}
-.screen .hint .big{font-size:22px;color:#c9ced6}
+  justify-content:center;color:#4a9d74;font-size:12px;gap:6px;text-align:center;line-height:1.8}
+.screen .hint .big{font-size:26px;opacity:.8}
 
-/* 卡带 + 喇叭 */
-.deck{display:flex;align-items:stretch;gap:16px;flex:1 1 190px;min-height:160px}
-.speaker{flex:0 0 62px;align-self:stretch;border:1px solid var(--line);border-radius:16px;
-  background-color:var(--surface2);background-size:9px 9px;background-position:center;
-  background-image:radial-gradient(#dcdfe4 1.1px,transparent 1.2px)}
-.cassette{flex:1;min-width:0;background:var(--surface2);border:1px solid var(--line);
-  border-radius:16px;padding:12px 14px 6px;position:relative;
+/* 卡带仓 + 喇叭 */
+.deck{display:flex;align-items:stretch;gap:14px;flex:1 1 190px;min-height:150px}
+.speaker{flex:1;aspect-ratio:1.15;max-height:120px;align-self:center;border-radius:12px;background:
+  radial-gradient(circle at center,#1b1f2b 0 30%,#262b3b 30%);
+  background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.04) 0 2px,transparent 2px 6px),
+    repeating-linear-gradient(-45deg,rgba(255,255,255,.04) 0 2px,transparent 2px 6px);
+  background-color:#20242f;border:1px solid #3d4358;display:flex;align-items:center;justify-content:center}
+.cassette{flex:2.2;min-width:0;background:linear-gradient(180deg,#3a3f52,#2e3345);border-radius:12px;
+  border:1px solid #4a5068;padding:12px 14px;position:relative;
   display:flex;flex-direction:column;justify-content:flex-start}
-.cassette .label{flex:0 0 28px;height:28px;line-height:28px;border-radius:8px;background:var(--accent-soft);
-  color:var(--accent-deep);margin-bottom:12px;display:flex;align-items:center;justify-content:center;
-  font-size:10px;font-weight:600;letter-spacing:.08em;overflow:hidden;white-space:nowrap;
-  text-overflow:ellipsis;padding:0 10px}
-/* 歌名条 + 播放列表按钮 */
+.cassette .label{flex:0 0 26px;height:26px;line-height:26px;border-radius:6px;background:linear-gradient(90deg,var(--accent),var(--accent2));
+  margin-bottom:10px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;
+  color:#fff;letter-spacing:1px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 8px}
+/* 歌名条 */
 .label-row{display:flex;align-items:center;gap:6px;margin-bottom:10px}
 .label-row .label{flex:1;min-width:0;margin-bottom:0}
-.pl-btn{flex-shrink:0;height:28px;padding:0 10px;border-radius:8px;cursor:pointer;
-  display:flex;align-items:center;gap:5px;white-space:nowrap;font-size:10.5px;font-weight:500;color:var(--sub);
-  background:var(--surface);border:1px solid var(--line);transition:.16s}
-.pl-btn:hover{color:var(--ink);border-color:#d5dae0;background:var(--surface2)}
-.pl-btn:active{transform:scale(.97)}
+.pl-btn{flex-shrink:0;height:26px;padding:0 9px;border-radius:6px;border:none;cursor:pointer;
+  display:flex;align-items:center;gap:3px;white-space:nowrap;font-size:10px;font-weight:600;color:#c8cede;
+  background:linear-gradient(180deg,#4a5166,#303646);transition:.15s;
+  box-shadow:0 2px 5px rgba(0,0,0,.35), inset 0 1px 2px rgba(255,255,255,.18)}
+.pl-btn:hover{color:#fff;box-shadow:0 2px 8px rgba(108,140,255,.4), inset 0 1px 2px rgba(255,255,255,.25)}
+.pl-btn:active{transform:scale(.95)}
 .pl-btn svg{width:12px;height:12px;flex-shrink:0}
-.bb-top .pl-btn{margin-left:auto;margin-right:8px;height:26px;padding:0 9px}
+/* 顶部：播放列表按钮靠右，紧挨电源键左侧 */
+.bb-top .pl-btn{margin-left:auto;margin-right:8px;height:24px;padding:0 8px}
 .bb-top .pl-btn svg{width:11px;height:11px}
-.reels{display:flex;align-items:center;gap:18px;padding:6px 8px;min-height:82px;max-width:100%;
-  flex:1 1 auto;min-width:0}
-svg.reel{width:clamp(48px,15vw,66px);height:clamp(48px,15vw,66px);
+.bb-top .bb-power{margin-left:0}
+.reels{display:flex;align-items:center;gap:14px;padding:6px 12px;min-height:78px;max-width:100%;flex:1 1 auto;min-width:0}
+svg.reel{width:66px;height:66px;width:clamp(46px,14vw,66px);height:clamp(46px,14vw,66px);
   flex:0 0 auto;align-self:center;transform-origin:50% 50%;min-width:0;overflow:visible;display:block}
-/* 进度条（磁带位置） */
-.tape-progress{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
-.seek-bar{width:100%;height:10px;background:#eef0f3;border-radius:5px;position:relative;
-  overflow:hidden;cursor:pointer;touch-action:none;transition:background .2s}
-.seek-bar:hover{background:#e7eaee}
-.seek-fill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--accent);border-radius:5px}
-.tp-times{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);
-  font-variant-numeric:tabular-nums}
+/* 转轮中间的进度条：自定义色带，无滑块，时间在下方 */
+.tape-progress{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.seek-bar{width:100%;height:20px;background:var(--border);border-radius:7px;position:relative;
+  overflow:hidden;cursor:pointer;touch-action:none}
+.seek-fill{position:absolute;left:0;top:0;bottom:0;width:0;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:7px}
+.tp-times{display:flex;justify-content:space-between;font-size:10px;color:var(--sub)}
+/* 旋转作用在 SVG 根元素：转轴 = 盒子中心 = 圆心，不会再绕辐条外接框中心画圈 */
 .reel.rolling{animation:rot var(--reel-turn,3s) linear infinite;transform-origin:50% 50%;will-change:transform}
+/* 如需左右轮差速，单独给右轮设 --reel-turn-r（如 4.14s），默认同速 */
 #reelR.rolling{animation-duration:var(--reel-turn-r,var(--reel-turn,3s))}
 @keyframes rot{to{transform:rotate(360deg)}}
+.tape-line{position:absolute;top:50%;left:10px;right:10px;height:2px;background:#171a26;z-index:0}
+@media(max-width:640px){.speaker{display:none}.cassette{flex:1}}
 
-/* 走带控制键 */
-.deck-ctl{display:flex;align-items:center;justify-content:center;gap:18px;
-  margin-top:auto;margin-bottom:10px}
-.dctl{width:34px;height:34px;border-radius:50%;cursor:pointer;color:#6b7280;
-  display:flex;align-items:center;justify-content:center;transition:.16s;
-  background:var(--surface);border:1px solid var(--line)}
-.dctl:hover{color:var(--ink);background:var(--surface2);border-color:#d5dae0}
-.dctl:active{transform:scale(.93)}
-.dctl svg{width:14px;height:14px;display:block}
-.dctl.accent{background:var(--ink);border-color:var(--ink);color:#fff}
-.dctl.accent:hover{background:#000;border-color:#000;color:#fff}
+/* 转轮下方走带控制键 */
+.deck-ctl{display:flex;align-items:center;justify-content:center;gap:22px;
+  margin-top:auto;margin-bottom:16px}
+.dctl{width:27px;height:27px;border-radius:50%;border:none;cursor:pointer;
+  color:#c8cede;font-size:15px;display:flex;align-items:center;justify-content:center;transition:.15s;
+  background:radial-gradient(circle at 35% 30%,#4a5166,#303646);
+  box-shadow:0 3px 8px rgba(0,0,0,.35), inset 0 1px 3px rgba(255,255,255,.22)}
+.dctl:hover{color:#fff;box-shadow:0 3px 8px rgba(0,0,0,.35), inset 0 1px 3px rgba(255,255,255,.22), 0 0 8px rgba(108,140,255,.45)}
+.dctl:active{transform:scale(.92)}
+.dctl svg{width:13px;height:13px;display:block}
+.pwr svg{width:13px;height:13px;display:block}
+/* 循环模式键：与电源键同款渐变风格 */
+.dctl.accent{background:radial-gradient(circle at 35% 30%,#8ea6ff,#5a6ee0);color:#fff;
+  box-shadow:0 3px 8px rgba(0,0,0,.3), inset 0 1px 3px rgba(255,255,255,.4), 0 0 10px rgba(108,140,255,.55)}
 
-/* ---------- 弹窗 ---------- */
-.modal{position:fixed;inset:0;background:rgba(18,23,31,.32);backdrop-filter:blur(3px);
-  display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
-.modal.show{display:flex}
-.dialog{background:var(--surface);border:1px solid var(--line);border-radius:20px;width:100%;max-width:520px;
-  max-height:85vh;display:flex;flex-direction:column;overflow:hidden;
-  box-shadow:0 24px 70px rgba(16,24,40,.16)}
-.dlg-head{padding:20px 22px 0;display:flex;align-items:center}
-.dlg-head h3{font-size:16px;font-weight:650;flex:1}
-.dlg-close{font-size:16px;color:var(--muted);padding:6px;border-radius:8px;line-height:1}
-.dlg-close:hover{color:var(--ink);background:var(--surface2)}
-.tabs{display:flex;gap:4px;padding:14px 22px 0}
-.tab{padding:7px 13px;border-radius:9px;font-size:12.5px;color:var(--sub);transition:.16s}
-.tab:hover{background:var(--surface2);color:var(--ink)}
-.tab.on{background:var(--ink);color:#fff}
-.dlg-body{padding:16px 22px 22px;overflow-y:auto}
-.url-row{display:flex;gap:8px}
-.url-row input{flex:1;background:var(--surface2);border:1px solid var(--line);border-radius:10px;
-  padding:10px 12px;color:var(--ink);font-size:13px;outline:none;transition:.16s}
-.url-row input::placeholder,.search-row input::placeholder{color:#b3b9c2}
-.url-row input:focus{border-color:var(--accent);background:var(--surface)}
-.btn{padding:10px 16px;border-radius:10px;background:var(--ink);color:#fff;font-size:13px;
-  flex-shrink:0;transition:.16s;display:inline-flex;align-items:center;justify-content:center;gap:6px}
-.btn:hover{background:#000}
-.btn.ghost{background:var(--surface);border:1px solid var(--line);color:var(--ink)}
-.btn.ghost:hover{background:var(--surface2);border-color:#d5dae0}
-.btn svg{width:15px;height:15px;flex-shrink:0}
-.pan-actions{display:flex;flex-direction:column;gap:8px;margin-top:12px}
-.pan-actions .btn{width:100%}
-.hint{font-size:11.5px;color:var(--sub);margin-top:8px;line-height:1.75}
-.hint b{color:var(--ink);font-weight:600}
-.hint code{background:#f2f4f6;border-radius:4px;padding:1px 5px;font-size:10.5px;color:#4b515a}
-.search-row{display:flex;gap:8px;margin-bottom:12px}
-.search-row input{flex:1;background:var(--surface2);border:1px solid var(--line);border-radius:10px;
-  padding:10px 12px;color:var(--ink);font-size:13px;outline:none;transition:.16s}
-.search-row input:focus{border-color:var(--accent);background:var(--surface)}
-.res-item{padding:10px 12px;border-radius:10px;cursor:pointer;transition:.16s;border:1px solid transparent}
-.res-item:hover{background:var(--surface2);border-color:var(--line)}
-.res-item .t{font-size:13px;font-weight:500}
-.res-item .a{font-size:11px;color:var(--sub);margin-top:2px}
-.res-sec{display:flex;align-items:baseline;gap:8px;margin:16px 2px 6px;font-size:10.5px;
-  font-weight:700;color:var(--sub);letter-spacing:.08em}
-.res-sec:first-child{margin-top:4px}
-.res-sec em{font-style:normal;font-weight:400;font-size:10px;color:var(--muted);letter-spacing:0}
-.res-badge{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:5px;font-style:normal;
-  font-size:9px;font-weight:600;color:var(--accent-deep);background:var(--accent-soft);
-  border:1px solid #cdebe7;vertical-align:1px}
-/* 内置浏览器提示条 */
-.bg-tip{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:60;
-  display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;
-  background:var(--surface);border:1px solid var(--line);
-  box-shadow:var(--shadow-md);font-size:11.5px;color:#5c636e;line-height:1.55}
-.bg-tip button{flex-shrink:0;border:none;border-radius:8px;padding:6px 11px;font-size:11.5px;font-weight:600;
-  color:#fff;background:var(--ink);cursor:pointer}
-.bg-tip i{flex-shrink:0;font-style:normal;color:var(--muted);cursor:pointer;padding:2px 4px}
-.loading{text-align:center;color:var(--sub);font-size:13px;padding:30px}
-.spin{display:inline-block;width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--accent);
-  border-radius:50%;animation:sp .8s linear infinite;vertical-align:-3px;margin-right:8px}
-@keyframes sp{to{transform:rotate(360deg)}}
-#dropMask{position:fixed;inset:0;background:rgba(15,165,149,.07);border:1.5px dashed var(--accent);
-  display:none;align-items:center;justify-content:center;font-size:16px;z-index:99;pointer-events:none;
-  color:var(--accent-deep);font-weight:600;letter-spacing:.02em}
-.toast{position:fixed;bottom:110px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;
-  padding:10px 18px;border-radius:10px;font-size:13px;z-index:60;opacity:0;transition:.3s;pointer-events:none;
-  box-shadow:0 8px 24px rgba(16,24,40,.18);max-width:80vw;text-align:center}
-.toast.show{opacity:1}
-
-/* ---------- 音响调节 ---------- */
-.eq-dialog{max-width:460px}
-.eq-row{display:grid;grid-template-columns:44px 1fr 42px;align-items:center;gap:10px;margin-bottom:16px}
-.eq-row .lb{font-size:13px;color:var(--sub)}
-.eq-row .vv{font-size:12px;color:var(--sub);text-align:right;font-variant-numeric:tabular-nums}
-.bar{height:10px;background:#eef0f3;border-radius:5px;position:relative;overflow:hidden;
-  cursor:pointer;touch-action:none}
-.bar-fill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--accent);border-radius:5px}
-.bar-fill.bass,.bar-fill.treb{background:var(--accent)}
-.eq-presets{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
-.chip{padding:7px 14px;border-radius:999px;background:var(--surface);border:1px solid var(--line);
-  font-size:12px;color:var(--sub);transition:.16s}
-.chip:hover{color:var(--ink);border-color:#d5dae0}
-.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-
-/* ---------- 响应式 ---------- */
-@media(max-width:640px){
-  .speaker{display:none}
-  .rec-wrap{padding:14px 12px 16px}
-  .boombox{max-height:none;padding:14px 14px 8px;border-radius:18px}
-  .screen{min-height:150px}
-  .bb-brand{font-size:10px}
-  .deck{gap:0}
-  .pane-head{padding:14px 16px 8px}
+/* ---------- 播放条 ---------- */
+footer{flex-shrink:0;border-top:1px solid var(--border);background:rgba(18,20,28,.92);
+  backdrop-filter:blur(10px);padding:10px 18px calc(10px + env(safe-area-inset-bottom))}
+.now{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.now .cov{width:46px;height:46px;border-radius:10px;background:var(--card2);display:flex;align-items:center;
+  justify-content:center;font-size:20px;overflow:hidden;flex-shrink:0}
+.now .cov img{width:100%;height:100%;object-fit:cover}
+.now .info{flex:1;min-width:0}
+.now .t{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.now .a{font-size:12px;color:var(--sub);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.progress{display:flex;align-items:center;gap:10px;font-size:11px;color:var(--sub)}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:4px;border-radius:2px;
+  background:var(--border);outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;
+  background:var(--accent);box-shadow:0 0 6px rgba(108,140,255,.7)}
+.controls{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:8px}
+.ctl{font-size:17px;color:var(--sub);padding:8px;transition:.15s}
+.ctl:hover{color:var(--text)}
+.ctl.main{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 18px rgba(108,140,255,.4)}
+.ctl.on{color:var(--accent)}
+/* LED 灯行 */
+.vu-row{display:flex;align-items:stretch;gap:12px;margin-bottom:12px}
+#vu{flex:1;min-width:0}
+@media(max-width:860px){
+  main{flex-direction:column}
+  .vol span{display:none}
 }
 @media(max-width:480px){
-  header{padding:10px 12px;gap:8px}
-  .logo{font-size:15px;gap:8px}
-  .logo .icon{width:26px;height:26px;border-radius:8px}
-  .logo .icon svg{width:15px;height:15px}
-  .logo .sub{display:none}
-  .hbtn{padding:7px 10px;font-size:12px;gap:6px}
-  .hbtn svg{width:14px;height:14px}
-  .bb-top .pl-btn{font-size:10px}
+  header{padding:8px 10px;gap:6px}
+  .logo{font-size:14px;gap:6px}
+  .logo .icon{width:24px;height:24px;font-size:13px}
+  .hbtn{padding:6px 10px;font-size:12px}
 }
-@media(max-width:360px){
-  .hbtn svg{display:none}
-  .hbtn{padding:7px 9px}
-}
-
-/* ---------- 横屏：左右两栏 ---------- */
+/* ---------- 横屏布局：左右等宽两半，中间分割线 ---------- */
 @media (orientation:landscape){
+  /* 横屏高度有限：弹窗压缩，避免内容被截断 */
   .dialog{max-height:96vh}
-  .dlg-head{padding:12px 18px 0}
+  .dlg-head{padding:10px 16px 0}
   .dlg-head h3{font-size:14px}
-  .tabs{padding:10px 18px 0;gap:6px}
-  .tab{padding:6px 11px;font-size:12px}
-  .dlg-body{padding:12px 18px 16px}
+  .tabs{padding:8px 16px 0;gap:6px}
+  .tab{padding:5px 10px;font-size:12px}
+  .dlg-body{padding:10px 16px 14px}
   .dlg-body .hint{font-size:10.5px;margin-top:6px;line-height:1.55}
   .pan-actions{margin-top:8px;gap:6px}
-  .pan-actions .btn,#tabSearch .btn,#tabUrl .btn{padding:8px 12px;font-size:12px}
-  .rec-wrap{align-items:stretch;padding:12px 16px}
-  .boombox{max-width:900px;height:100%;max-height:none;margin:0 auto;padding:14px 20px;
-    border-radius:20px;position:relative;display:grid;
-    grid-template-columns:1fr 1px 1fr;grid-template-rows:auto auto 1fr auto;
+  .pan-actions .btn,#tabSearch .btn,#tabUrl .btn{padding:7px 12px;font-size:12px}
+  .rec-wrap{align-items:stretch;padding:8px 10px}
+  .boombox{max-width:900px;height:100%;margin:0 auto;padding:12px 16px;border-radius:18px;position:relative;
+    display:grid;grid-template-columns:1fr 1px 1fr;
+    grid-template-rows:auto auto 1fr auto;
     grid-template-areas:"top div deck" "vu div deck" "screen div deck" ". div ctl";
-    gap:8px 14px}
-  .boombox::before{content:'';grid-area:div;width:1px;background:var(--line);justify-self:center}
+    gap:6px 8px;align-items:stretch}
+  .boombox::before{content:'';grid-area:div;width:1px;background:#3d4358;justify-self:center}
   .bb-top{grid-area:top;margin-bottom:0}
   .bb-brand{min-width:0}
   .bb-power{margin-left:auto}
   .pwr{width:30px;height:30px}
   .vu-row{grid-area:vu;margin-bottom:0}
-  .vu{padding:8px 10px}
-  .vu .seg i{height:3.5px}
+  .vu{padding:8px}
+  .vu .seg i{height:4px}
   .deck{display:contents}
   .deck .speaker{display:none}
   .screen{grid-area:screen;height:100%;min-height:130px;margin-bottom:0}
-  .lrc-tag{font-size:9px;top:8px;left:12px}
-  .lrc-retry{font-size:9px;height:20px;padding:0 8px;right:8px;top:6px}
-  .cassette{grid-area:deck;min-width:0;padding:10px 14px 8px;align-self:stretch;
+  .lrc-tag{font-size:9px;top:4px;left:8px}
+  .lrc-retry{font-size:9px;height:16px;padding:0 6px;right:6px;top:3px}
+  .cassette{grid-area:deck;min-width:0;padding:3px 12px 10px;align-self:stretch;
     display:flex;flex-direction:column;justify-content:flex-start;gap:8px}
-  .cassette .label{flex:0 0 38px;height:38px;line-height:38px;font-size:14px;letter-spacing:.12em;margin-bottom:0}
-  .reels{flex:1;min-height:0;gap:18px}
-  svg.reel{width:clamp(84px,24vh,120px);height:clamp(84px,24vh,120px)}
-  .deck-ctl{grid-area:ctl;margin:0;gap:18px;align-self:center;justify-self:center}
-  .dctl{width:38px;height:38px}
-  .dctl svg{width:16px;height:16px}
+  .cassette .label{flex:0 0 38px;height:38px;line-height:38px;font-size:15px;letter-spacing:1.5px;margin-bottom:0}
+  .deck .deck-ctl{margin-top:auto}
+  .reels{flex:1;min-height:0;gap:16px}
+  svg.reel{width:90px;height:90px;width:clamp(84px,24vh,124px);height:clamp(84px,24vh,124px)}
+  .deck-ctl{grid-area:ctl;margin-top:0;margin-bottom:12px;gap:18px;align-self:center;justify-self:center}
+  .dctl{width:40px;height:40px}
+  .dctl svg{width:18px;height:18px}
 }
+/* 横屏且高度受限（手机横屏）时的紧凑微调 */
 @media (orientation:landscape) and (max-height:560px){
-  header{padding:6px 14px;gap:8px}
+  header{padding:6px 12px;gap:8px}
   .logo{font-size:14px}
-  .logo .icon{width:24px;height:24px;font-size:13px;border-radius:7px}
+  .logo .icon{width:24px;height:24px;font-size:13px;border-radius:6px}
   .hbtn{padding:6px 10px;font-size:12px}
-  .pane-head{padding:5px 12px;font-size:11px}
-  .rec-wrap{padding:8px 12px}
-  .boombox{padding:8px 14px;gap:6px 12px;border-radius:16px}
-  .vu{padding:6px 8px;gap:2px}
+  .pane-head{padding:4px 12px;font-size:11px}
+  .rec-wrap{padding:6px 10px}
+  .boombox{padding:6px 12px;gap:5px 8px}
+  .vu{padding:6px;gap:3px}
   .vu .seg i{height:3px}
-  .screen{min-height:96px}
+  .screen{min-height:90px}
   .screen .lc{font-size:12px}
   .screen .lc.cur{font-size:14px}
-  .cassette{padding:8px 12px 6px}
-  .cassette .label{flex:0 0 32px;height:32px;line-height:32px;margin-bottom:0;font-size:12px}
+  .cassette{padding:3px 10px 8px}
+  .cassette .label{flex:0 0 34px;height:34px;line-height:34px;margin-bottom:0;font-size:13px}
   .label-row{margin-bottom:6px;gap:5px}
-  .pl-btn{height:22px;font-size:9px;padding:0 7px}
-  .reels{min-height:56px;padding:2px 6px;gap:12px}
-  svg.reel{width:clamp(78px,22vh,110px);height:clamp(78px,22vh,110px)}
-  .seek-bar{height:8px}
-  .dctl{width:34px;height:34px}
-  .dctl svg{width:15px;height:15px}
-  .deck-ctl{margin-bottom:4px}
-  .pwr{width:26px;height:26px}
+  .pl-btn{height:20px;font-size:9px;padding:0 7px}
+  .reels{min-height:56px;padding:2px 8px;gap:10px}
+  svg.reel{width:84px;height:84px;width:clamp(80px,22vh,112px);height:clamp(80px,22vh,112px)}
+  .seek-bar{height:14px}
+  .dctl{width:36px;height:36px}
+  .dctl svg{width:16px;height:16px}
+  .deck-ctl{margin-bottom:8px}
+  .pwr{width:24px;height:24px}
 }
+
+/* ---------- 弹窗 ---------- */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+.modal.show{display:flex}
+.dialog{background:var(--card);border:1px solid var(--border);border-radius:16px;width:100%;max-width:520px;
+  max-height:85vh;display:flex;flex-direction:column;overflow:hidden}
+.dlg-head{padding:16px 20px 0;display:flex;align-items:center}
+.dlg-head h3{font-size:16px;flex:1}
+.dlg-close{font-size:18px;color:var(--sub);padding:4px 8px}
+.tabs{display:flex;gap:8px;padding:12px 20px 0}
+.tab{padding:7px 14px;border-radius:9px;font-size:13px;background:var(--bg2);color:var(--sub)}
+.tab.on{background:var(--accent);color:#fff}
+.dlg-body{padding:16px 20px 20px;overflow-y:auto}
+.url-row{display:flex;gap:8px}
+.url-row input{flex:1;background:var(--bg2);border:1px solid var(--border);border-radius:9px;
+  padding:10px 12px;color:var(--text);font-size:13px;outline:none}
+.url-row input:focus{border-color:var(--accent)}
+.btn{padding:9px 16px;border-radius:9px;background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#fff;font-size:13px;flex-shrink:0}
+.btn.ghost{background:var(--bg2);border:1px solid var(--border);color:var(--text)}
+.btn.ghost:hover{border-color:var(--accent)}
+/* 百度网盘页：按钮纵向排列 */
+.pan-actions{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.pan-actions .btn{width:100%;display:flex;align-items:center;justify-content:center;gap:6px}
+.pan-actions .btn svg{width:15px;height:15px;flex-shrink:0}
+.hint{font-size:11px;color:var(--sub);margin-top:8px;line-height:1.7}
+.search-row{display:flex;gap:8px;margin-bottom:12px}
+.search-row input{flex:1;background:var(--bg2);border:1px solid var(--border);border-radius:9px;
+  padding:10px 12px;color:var(--text);font-size:13px;outline:none}
+.res-item{padding:10px 12px;border-radius:10px;cursor:pointer;transition:.15s;border:1px solid transparent}
+.res-item:hover{background:var(--bg2);border-color:var(--border)}
+.res-item .t{font-size:13px;font-weight:500}
+.res-item .a{font-size:11px;color:var(--sub);margin-top:2px}
+.res-sec{display:flex;align-items:baseline;gap:8px;margin:14px 2px 6px;font-size:11px;
+  font-weight:700;color:#8ea6ff;letter-spacing:.3px}
+.res-sec:first-child{margin-top:4px}
+.res-sec em{font-style:normal;font-weight:400;font-size:10px;color:var(--sub)}
+.res-badge{display:inline-block;margin-left:6px;padding:1px 5px;border-radius:4px;font-style:normal;
+  font-size:9px;font-weight:600;color:#9db0ff;background:rgba(108,140,255,.16);
+  border:1px solid rgba(108,140,255,.3);vertical-align:1px}
+/* 内置浏览器提示条 */
+.bg-tip{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:60;
+  display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;
+  background:rgba(30,34,48,.96);border:1px solid rgba(108,140,255,.4);
+  box-shadow:0 6px 24px rgba(0,0,0,.45);backdrop-filter:blur(8px);font-size:11px;color:#c8cede;line-height:1.5}
+.bg-tip button{flex-shrink:0;border:none;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:700;
+  color:#fff;background:linear-gradient(135deg,#6c8cff,#8ea6ff);cursor:pointer}
+.bg-tip i{flex-shrink:0;font-style:normal;color:#8b93a8;cursor:pointer;padding:2px 4px}
+.loading{text-align:center;color:var(--sub);font-size:13px;padding:30px}
+.spin{display:inline-block;width:18px;height:18px;border:2px solid var(--border);border-top-color:var(--accent);
+  border-radius:50%;animation:sp .8s linear infinite;vertical-align:-4px;margin-right:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+#dropMask{position:fixed;inset:0;background:rgba(108,140,255,.15);border:2px dashed var(--accent);
+  display:none;align-items:center;justify-content:center;font-size:20px;z-index:99;pointer-events:none;
+  color:var(--accent);font-weight:600}
+.toast{position:fixed;bottom:110px;left:50%;transform:translateX(-50%);background:#2b3042;color:var(--text);
+  padding:10px 18px;border-radius:10px;font-size:13px;z-index:60;opacity:0;transition:.3s;pointer-events:none;
+  border:1px solid var(--border);max-width:80vw;text-align:center}
+.toast.show{opacity:1}
+
+/* ---------- 音响调节弹层 ---------- */
+.eq-dialog{max-width:460px}
+.eq-row{display:grid;grid-template-columns:44px 1fr 42px;align-items:center;gap:10px;margin-bottom:16px}
+.eq-row .lb{font-size:13px;color:var(--sub)}
+.eq-row .vv{font-size:12px;color:var(--sub);text-align:right;font-variant-numeric:tabular-nums}
+.bar{height:14px;background:var(--border);border-radius:7px;position:relative;overflow:hidden;
+  cursor:pointer;touch-action:none}
+.bar-fill{position:absolute;left:0;top:0;bottom:0;width:0;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:7px}
+.bar-fill.bass{background:linear-gradient(90deg,#2fd08a,#7be3b0)}
+.bar-fill.treb{background:linear-gradient(90deg,#ffb14d,#ffd98a)}
+.eq-presets{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+.chip{padding:7px 14px;border-radius:999px;background:var(--bg2);border:1px solid var(--border);
+  font-size:12px;color:var(--sub);transition:.15s}
+.chip.on{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent}
 </style>
 </head>
 <body data-page-node-id="BdnPlGZCahzTTU9I2qX9wN">
 
 <header data-page-node-id="hM9paqCDyPn7XvS20uyTCv">
-  <div data-page-node-id="9q6OFSalWSfuwqhpZi7rQN" class="logo"><div data-page-node-id="WnecKK41oGR08XQ1JcUsH6" class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="13" rx="2.6"/><circle cx="8" cy="12" r="2.1"/><circle cx="16" cy="12" r="2.1"/><path d="M10.1 12h3.8"/></svg></div>云音<span class="sub">CASSETTE PLAYER</span></div>
+  <div data-page-node-id="9q6OFSalWSfuwqhpZi7rQN" class="logo"><div data-page-node-id="WnecKK41oGR08XQ1JcUsH6" class="icon"><!--pnid:1hbQTac5Dz7MkerDvV6oLE-->📻</div><!--pnid:Zzji0tvqYtXqUpumKewkhB-->云音卡带机</div>
   <div data-page-node-id="H6GpahEOLSVUzO2U2MFRGP" class="spacer"></div>
-  <button data-page-node-id="sYE44NSFGlNacsELN44fBr" class="hbtn" id="btnOnline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18"/></svg>在线歌曲</button>
-  <button data-page-node-id="ZBgjLlWinphJEoIMgJfxMf" class="hbtn primary" id="btnLocal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A2 2 0 0 1 5 5.5h4l2 2.5h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11.5v5M9.5 14h5"/></svg>打开本地歌曲</button>
+  <button data-page-node-id="sYE44NSFGlNacsELN44fBr" class="hbtn" id="btnOnline"><!--pnid:WbU4JrpbUIlnA4v4jlm8na-->🌐 在线歌曲</button>
+  <button data-page-node-id="ZBgjLlWinphJEoIMgJfxMf" class="hbtn primary" id="btnLocal"><!--pnid:jhDKEA8H2eusr7Tae73liO-->📂 打开本地歌曲</button>
   <input data-page-node-id="PntEkuZcSP7I8o6guz7khX" accept="audio/*,.mp3,.flac,.m4a,.wav,.ogg,.aac,.lrc" id="fileInput" multiple type="file" style="display:none">
 </header>
 
@@ -406,7 +410,7 @@ svg.reel{width:clamp(48px,15vw,66px);height:clamp(48px,15vw,66px);
     </div>
     <div data-page-node-id="Ish4SUI3iqGtLwOXKOszXC" id="songList">
       <div data-page-node-id="ZguasEggvfcfmFtlrST8zX" class="empty" id="listEmpty">
-        <div data-page-node-id="mkMDkOMW8YAaAQlT0D8ljo" class="big"><!--pnid:LVoLFQZHpvLjtqsyQeeYWh-->♪</div><!--pnid:AUExiTpKiIX0fKRRrOyjSL-->
+        <div data-page-node-id="mkMDkOMW8YAaAQlT0D8ljo" class="big"><!--pnid:LVoLFQZHpvLjtqsyQeeYWh-->🎧</div><!--pnid:AUExiTpKiIX0fKRRrOyjSL-->
         还没有歌曲<br data-page-node-id="7wkIuo1w3vWM36pEEsdKpS"><!--pnid:4v95v7ByXqtYQP24pKFIUg-->
         点击右上角「打开本地歌曲」添加电脑/手机里的 MP3<br data-page-node-id="FRb4skyxcUWY8dHSsaZdUY"><!--pnid:pH5r3pMbQZhRddbquRMHP5-->
         或使用「在线歌曲」搜索免费曲库、粘贴歌曲链接
@@ -419,7 +423,7 @@ svg.reel{width:clamp(48px,15vw,66px);height:clamp(48px,15vw,66px);
     <div data-page-node-id="pLolbLuDHFlnoo0dx7bNX5" class="rec-wrap">
       <div data-page-node-id="2U7Y5Mny7UATBlMBlxbZyM" class="boombox" id="boombox">
         <div data-page-node-id="atMADLEf81lR5hpcx8E7X0" class="bb-top">
-          <div data-page-node-id="Kp2OjmCSUyrFWksTRPp0HD" class="bb-brand"><!--pnid:xePK9rGFDZg3xRCGODg2b7-->YUNYIN<small data-page-node-id="cngCmOq2elzhP7bXDS3Kgr"><!--pnid:3mdeQfq8bGGL3hE9p4eSSH-->STEREO CASSETTE</small></div>
+          <div data-page-node-id="Kp2OjmCSUyrFWksTRPp0HD" class="bb-brand"><!--pnid:xePK9rGFDZg3xRCGODg2b7-->YUNYIN STEREO<small data-page-node-id="cngCmOq2elzhP7bXDS3Kgr"><!--pnid:3mdeQfq8bGGL3hE9p4eSSH-->MC-1980 · CASSETTE PLAYER</small></div>
           <button data-page-node-id="d5nTbWi5K8LCyfHUMAOnXr" class="pl-btn" id="btnListShow" title="展开播放列表"><svg data-page-node-id="LBP9eDFVckfL4S6iPN29KE" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.2" viewBox="0 0 24 24"><line data-page-node-id="BEK2feiT62AanwLKk6OAbk" x1="9" x2="21" y1="6" y2="6"/><line data-page-node-id="CHPTtCkpE10muGQCgvKaF4" x1="9" x2="21" y1="12" y2="12"/><line data-page-node-id="R6tmTnluZAbXZpnlTduxOn" x1="9" x2="21" y1="18" y2="18"/><circle data-page-node-id="g78fRP81HtIOGLSRc74fj5" cx="4" cy="6" fill="currentColor" r="1.3" stroke="none"/><circle data-page-node-id="nmjlLMDS5ulEFEK8RCbmOl" cx="4" cy="12" fill="currentColor" r="1.3" stroke="none"/><circle data-page-node-id="AtgIXKSXuRNEXBr1eMMSon" cx="4" cy="18" fill="currentColor" r="1.3" stroke="none"/></svg><!--pnid:B1Iiw09lNQO8tLS9qj4fzS-->播放列表</button>
           <div data-page-node-id="61w1DX0mfhL8XLiUtzwZa3" class="bb-power"><button data-page-node-id="rFD6awiAMUntI700ZpmykJ" class="pwr" id="btnPower" title="播放 / 停止"><svg data-page-node-id="xHgHk9G4A2KaTy8LeHCsXz" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.4" viewBox="0 0 24 24"><path data-page-node-id="ZUoFGdyolkI26t7omV4skl" d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line data-page-node-id="ppvXbWNk5qwMvV00Nk410c" x1="12" x2="12" y1="2" y2="12"/></svg></button></div>
         </div>
@@ -431,7 +435,7 @@ svg.reel{width:clamp(48px,15vw,66px);height:clamp(48px,15vw,66px);
         <div data-page-node-id="iSZDrJXklfFkZTa4R2Xa3J" class="screen" id="screen">
           <div data-page-node-id="S56mGUMnnMwLFS1ULK29OU" class="sc-body" id="scBody">
             <div data-page-node-id="ajKEmW40DU5sBZfp946meT" class="hint" id="screenHint">
-              <span data-page-node-id="FtpNZK5nLw8CUiS8D3ZsUw" class="big"><!--pnid:827GV3F4p4K3rwbZgmcgNu-->♪</span><!--pnid:KCFA1HFKRMq3HC4vKJRgYM-->
+              <span data-page-node-id="FtpNZK5nLw8CUiS8D3ZsUw" class="big"><!--pnid:827GV3F4p4K3rwbZgmcgNu-->📼</span><!--pnid:KCFA1HFKRMq3HC4vKJRgYM-->
               播放歌曲后自动联网搜索歌词<br data-page-node-id="enRAbZGhORaBQDhcvNBGHT"><!--pnid:G9j3yfjN2xqzG2uhu5h0mg-->
               歌词将在这里逐行同步显示
             </div>
@@ -446,15 +450,15 @@ svg.reel{width:clamp(48px,15vw,66px);height:clamp(48px,15vw,66px);
             <div data-page-node-id="mThxZ3kIZn9iQ1wp9zUTb0" class="label" id="tapeLabel"><!--pnid:KzEgpuG9fgI4HPZnWEo0x4-->NO TAPE</div>
             <div data-page-node-id="2JR9UMCYQbDZtQrmiI5fBw" class="reels">
               <svg data-page-node-id="WVun59PcFG3V5dIq1IvjOJ" class="reel" height="66" id="reelL" viewBox="0 0 100 100" width="66">
-                <circle data-page-node-id="meZL400sLC112pKzYKEcuE" cx="50" cy="50" fill="#f7f8f9" r="42" stroke="#cfd4db" stroke-width="6"/>
+                <circle data-page-node-id="meZL400sLC112pKzYKEcuE" cx="50" cy="50" fill="#2b3044" r="42" stroke="#4a5068" stroke-width="7"/>
                 <g data-page-node-id="09PXfddEySc5PEuGpMa20p" class="spokes">
-                  <g data-page-node-id="mcLov7gCY6FJQVcqPJh9rN" fill="none" stroke="#c9ced6" stroke-linecap="round" stroke-width="8">
+                  <g data-page-node-id="mcLov7gCY6FJQVcqPJh9rN" fill="none" stroke="#565d78" stroke-linecap="round" stroke-width="9">
                     <line data-page-node-id="8iF1YNOQbq10Lhm5qSVrPd" x1="50" x2="50" y1="16" y2="34"/>
                     <line data-page-node-id="5HvlsEuGBUBP2M6YDwcjHu" x1="79.4" x2="63.9" y1="67" y2="58"/>
                     <line data-page-node-id="UlCzCXKiSmk0dW05RZFp6q" x1="20.6" x2="36.1" y1="67" y2="58"/>
                   </g>
                 </g>
-                <circle data-page-node-id="MV7Q4PYXMW1M7XxEYK44fO" cx="50" cy="50" fill="#3f464f" r="8.5"/>
+                <circle data-page-node-id="MV7Q4PYXMW1M7XxEYK44fO" cx="50" cy="50" fill="#4a5068" r="9"/>
               </svg>
               <!--pnid:9lg0UNY9r1rysfZa4aGzwi--><!-- 转轮中间：进度条（点击一次 = 播放/停止），时间在下方 -->
               <div data-page-node-id="4SC7sk9jroHysmHBoiiMBk" class="tape-progress">
@@ -462,15 +466,15 @@ svg.reel{width:clamp(48px,15vw,66px);height:clamp(48px,15vw,66px);
                 <div data-page-node-id="N8n38moOzH6dI3aduSyrOE" class="tp-times"><span data-page-node-id="U9kZuBmpUaFBQjrjIbVEig" id="tCur"><!--pnid:5kUHKTPYX9P2KlJmVaql3z-->0:00</span><span data-page-node-id="3AprTfFzpREuyR6g0Xbgd9" id="tDur"><!--pnid:sgPoOxpk7nAy7dkxNM9fkj-->0:00</span></div>
               </div>
               <svg data-page-node-id="lKC2Uc4YjE8JRQ0VWI1iVv" class="reel" height="66" id="reelR" viewBox="0 0 100 100" width="66">
-                <circle data-page-node-id="0OYZDOiz8qUWtQWNsn8VLB" cx="50" cy="50" fill="#f7f8f9" r="42" stroke="#cfd4db" stroke-width="6"/>
+                <circle data-page-node-id="0OYZDOiz8qUWtQWNsn8VLB" cx="50" cy="50" fill="#2b3044" r="42" stroke="#4a5068" stroke-width="7"/>
                 <g data-page-node-id="EHVjw1lB2gFHSOeXtsLFGB" class="spokes">
-                  <g data-page-node-id="6yb2qEIBxCHjuQ8pHSE2j0" fill="none" stroke="#c9ced6" stroke-linecap="round" stroke-width="8">
+                  <g data-page-node-id="6yb2qEIBxCHjuQ8pHSE2j0" fill="none" stroke="#565d78" stroke-linecap="round" stroke-width="9">
                     <line data-page-node-id="VfD76f7qeCuBtpwGFmxc6n" x1="50" x2="50" y1="16" y2="34"/>
                     <line data-page-node-id="s0MiPKHthvsC6NrRK0K02U" x1="79.4" x2="63.9" y1="67" y2="58"/>
                     <line data-page-node-id="Wxc9q2nK6kw7LfU7vK9gyo" x1="20.6" x2="36.1" y1="67" y2="58"/>
                   </g>
                 </g>
-                <circle data-page-node-id="gGMPVeYAAqH5FI01tyeAgc" cx="50" cy="50" fill="#3f464f" r="8.5"/>
+                <circle data-page-node-id="gGMPVeYAAqH5FI01tyeAgc" cx="50" cy="50" fill="#4a5068" r="9"/>
               </svg>
             </div>
             <!--pnid:sw8ncLKzQObsQPnbcMCtWZ--><!-- 转轮下方：上一首 / 重播 / 循环模式 / 下一首 -->
@@ -552,7 +556,7 @@ svg.reel{width:clamp(48px,15vw,66px);height:clamp(48px,15vw,66px);
 <!--pnid:icd0sEW3QArMkkDrteuBdH--><!-- 音响调节弹层（点击 LED 电平灯弹出） -->
 <div data-page-node-id="igPzmtL6oE85GvBeUykGG3" class="modal" id="eqModal">
   <div data-page-node-id="sbumeYAc2Dhu1cNAsuNyw4" class="dialog eq-dialog">
-    <div data-page-node-id="QJwToanEVA0PI1l93PUqnZ" class="dlg-head"><h3 data-page-node-id="m4FznX4uz1pgqtEhn6ujoK"><!--pnid:8UNhqYH2xYcz7POq0yvTKR-->音响调节</h3><button data-page-node-id="VVARAjEhdVBZTA2dUwEBCf" class="dlg-close" id="eqClose"><!--pnid:MaE76wPW0FLQUko2Z6PSjV-->✕</button></div>
+    <div data-page-node-id="QJwToanEVA0PI1l93PUqnZ" class="dlg-head"><h3 data-page-node-id="m4FznX4uz1pgqtEhn6ujoK"><!--pnid:8UNhqYH2xYcz7POq0yvTKR-->🔊 音响调节</h3><button data-page-node-id="VVARAjEhdVBZTA2dUwEBCf" class="dlg-close" id="eqClose"><!--pnid:MaE76wPW0FLQUko2Z6PSjV-->✕</button></div>
     <div data-page-node-id="bwv2r1xX9tVcktgJ1fLdWF" class="dlg-body">
       <div data-page-node-id="hlNZJ8smte62evxerhbzNc" class="eq-row"><span data-page-node-id="NKIUR1etm8hyBpJjzaPDif" class="lb"><!--pnid:HTYHLaOJWqW8vffTM0VMzE-->音量</span><div data-page-node-id="MPKNcXQnfCZ3W5RLBrC1d1" class="bar" id="barVol"><div data-page-node-id="itlcH610YOXK9L70usAr41" class="bar-fill" id="fillVol"></div></div><span data-page-node-id="kwEIVqMgsVT2vw1eh1ZXvd" class="vv" id="valVol"><!--pnid:T09qtSaxuOjGm3YcNln7sZ-->80</span></div>
       <div data-page-node-id="QyRLrFYdbho9LdcGuJsBqx" class="eq-row"><span data-page-node-id="oYXLP6VweKpmHeV9fSVPLl" class="lb"><!--pnid:df3h1STfLEiYo7eZoZl7Kf-->低音</span><div data-page-node-id="qwONeA5KjnH092tlYldbpQ" class="bar" id="barBass"><div data-page-node-id="5RQME29rNLeP4PXENlU5kl" class="bar-fill bass" id="fillBass"></div></div><span data-page-node-id="v4YLydROW96MRXZp568Li0" class="vv" id="valBass"><!--pnid:vcMlk6egtK1svSU0QyQHwK-->0</span></div>
@@ -990,7 +994,7 @@ async function loadArchiveItem(id){
 function renderList(){
   const box=$('songList');
   $('listTitle').textContent='播放列表（'+playlist.length+'）';
-  if(!playlist.length){ box.innerHTML='<div class="empty" id="listEmpty"><div class="big">♪</div>还没有歌曲<br>拖入音频文件或点击右上角添加</div>'; return; }
+  if(!playlist.length){ box.innerHTML='<div class="empty" id="listEmpty"><div class="big">🎧</div>还没有歌曲<br>拖入音频文件或点击右上角添加</div>'; return; }
   box.innerHTML='';
   playlist.forEach((t,i)=>{
     const div=document.createElement('div');
@@ -1336,7 +1340,7 @@ function showLyrics(){
   const body=$('scBody');
   const t=playlist[curIdx];
   if(!t){
-    body.innerHTML='<div class="hint" id="screenHint"><span class="big">♪</span>播放歌曲后自动联网搜索歌词<br>歌词将在这里逐行同步显示</div>';
+    body.innerHTML='<div class="hint" id="screenHint"><span class="big">📼</span>播放歌曲后自动联网搜索歌词<br>歌词将在这里逐行同步显示</div>';
     return;
   }
   if(lrcLines&&lrcLines.length){
@@ -1345,7 +1349,7 @@ function showLyrics(){
     body.innerHTML='<div class="plain">'+esc(t.plain)+'</div>';
   }else{
     const st=$('lrcStatus').textContent||'';
-    body.innerHTML='<div class="hint">'+(st.includes('搜索中')?'<span class="big">♪</span>正在搜索歌词…':'<span class="big">♪</span>这首歌暂时没有找到歌词<br>可点击「重新搜索」或检查歌曲标签')+'</div>';
+    body.innerHTML='<div class="hint">'+(st.includes('搜索中')?'<span class="big">📡</span>正在搜索歌词…':'<span class="big">🌙</span>这首歌暂时没有找到歌词<br>可点击「重新搜索」或检查歌曲标签')+'</div>';
   }
 }
 function syncLrc(time){

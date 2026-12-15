@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F4F6FB">
+<title>保养记录</title>
+<style>
+:root{
+  --bg:#F4F6FB;
+  --surface:#FFFFFF;
+  --ink:#0F172A;
+  --ink-2:#334155;
+  --muted:#8B95A7;
+  --line:#EDF0F6;
+  --brand:#2F5BFF;
+  --brand-2:#6C4BFF;
+  --green:#0E9F63;
+  --green-bg:#E8F8F0;
+  --amber:#B45309;
+  --amber-bg:#FFF4E5;
+  --money:#FF6B1A;
+  --shadow-card:0 1px 2px rgba(15,23,42,.04), 0 16px 34px -24px rgba(15,23,42,.45);
+  --shadow-float:0 8px 24px -18px rgba(15,23,42,.5);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",Roboto,sans-serif;
+  color:var(--ink);
+  background:
+    radial-gradient(900px 520px at 8% -12%,#DCE5FF 0%,rgba(220,229,255,0) 62%),
+    radial-gradient(820px 520px at 104% 2%,#F1E6FF 0%,rgba(241,230,255,0) 58%),
+    #EDF1F9;
+  -webkit-font-smoothing:antialiased;
+}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible, input:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+input{font:inherit}
+svg{display:block}
+::selection{background:rgba(47,91,255,.16)}
+
+.phone{
+  position:relative;
+  width:100%;
+  max-width:460px;
+  min-height:100dvh;
+  margin:0 auto;
+  background:var(--bg);
+  display:flex;
+  flex-direction:column;
+}
+@media (min-width:520px){
+  .phone{box-shadow:0 0 0 1px rgba(255,255,255,.65), 0 40px 90px -50px rgba(15,23,42,.5)}
+}
+
+/* ---------- 顶栏 ---------- */
+.appbar{
+  position:sticky;
+  top:0;
+  z-index:30;
+  display:grid;
+  grid-template-columns:40px 1fr 40px;
+  align-items:center;
+  height:calc(56px + env(safe-area-inset-top));
+  padding:env(safe-area-inset-top) 14px 0;
+  background:rgba(244,246,251,.84);
+  backdrop-filter:saturate(180%) blur(18px);
+  -webkit-backdrop-filter:saturate(180%) blur(18px);
+}
+.appbar h1{
+  font-size:17px;
+  font-weight:700;
+  letter-spacing:.2px;
+  text-align:center;
+}
+.back{
+  width:38px;height:38px;
+  display:flex;align-items:center;justify-content:center;
+  border-radius:50%;
+  color:var(--ink);
+  transition:background .18s, transform .18s;
+}
+.back:hover{background:rgba(15,23,42,.05)}
+.back:active{transform:scale(.92)}
+.appbar .spacer{width:38px;height:38px}
+
+/* ---------- 内容 ---------- */
+main{
+  flex:1;
+  padding:4px 16px 10px;
+  display:flex;
+  flex-direction:column;
+}
+
+/* 积分总览 */
+.wallet{
+  position:relative;
+  overflow:hidden;
+  border-radius:24px;
+  padding:20px 20px 18px;
+  color:#fff;
+  background:linear-gradient(138deg,#2445F5 0%,#4C55FF 46%,#7B4BFF 100%);
+  box-shadow:0 22px 44px -24px rgba(58,78,255,.75), inset 0 1px 0 rgba(255,255,255,.25);
+}
+.wallet::before{
+  content:"";
+  position:absolute;
+  width:260px;height:260px;
+  right:-96px;top:-130px;
+  border-radius:50%;
+  background:radial-gradient(circle at 32% 72%,rgba(255,255,255,.28),rgba(255,255,255,0) 68%);
+  pointer-events:none;
+}
+.wallet::after{
+  content:"";
+  position:absolute;
+  width:190px;height:190px;
+  right:-52px;bottom:-128px;
+  border-radius:50%;
+  border:1px solid rgba(255,255,255,.2);
+  box-shadow:0 0 0 26px rgba(255,255,255,.05);
+  pointer-events:none;
+}
+.wallet > *{position:relative;z-index:1}
+.wallet-head{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  font-size:12.5px;
+  font-weight:500;
+  letter-spacing:.6px;
+  color:rgba(255,255,255,.74);
+}
+.wallet-head svg{opacity:.8}
+.wallet-value{
+  margin-top:6px;
+  display:flex;
+  align-items:baseline;
+  gap:5px;
+  font-size:46px;
+  line-height:1.06;
+  font-weight:800;
+  letter-spacing:-1.6px;
+  font-variant-numeric:tabular-nums;
+  text-shadow:0 2px 12px rgba(20,30,90,.18);
+}
+.wallet-value .unit{
+  font-size:13px;
+  font-weight:600;
+  letter-spacing:.5px;
+  color:rgba(255,255,255,.7);
+  text-shadow:none;
+}
+.wallet-split{
+  margin-top:18px;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+.wallet-chip{
+  padding:10px 12px;
+  border-radius:14px;
+  background:rgba(255,255,255,.13);
+  border:1px solid rgba(255,255,255,.17);
+  backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);
+}
+.wallet-chip .k{
+  display:block;
+  font-size:11.5px;
+  letter-spacing:.4px;
+  color:rgba(255,255,255,.7);
+}
+.wallet-chip .v{
+  display:block;
+  margin-top:2px;
+  font-size:18px;
+  font-weight:700;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:-.2px;
+}
+
+/* 搜索 */
+.search{
+  margin-top:14px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  height:48px;
+  padding:0 14px;
+  border-radius:16px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  box-shadow:var(--shadow-float);
+  transition:border-color .2s, box-shadow .2s;
+}
+.search:focus-within{
+  border-color:#C9D5FF;
+  box-shadow:0 0 0 4px rgba(47,91,255,.09), var(--shadow-float);
+}
+.search svg{flex:none;color:#9AA6BA}
+.search input{
+  flex:1;
+  min-width:0;
+  height:100%;
+  border:0;
+  outline:0;
+  background:none;
+  font-size:16px;
+  color:var(--ink);
+  -webkit-appearance:none;
+  appearance:none;
+}
+.search input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.search input::placeholder{color:#A8B2C4}
+
+/* 分段筛选 */
+.tabs{
+  margin-top:12px;
+  display:flex;
+  gap:4px;
+  padding:4px;
+  border-radius:16px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  box-shadow:var(--shadow-float);
+}
+.tab{
+  flex:1;
+  height:42px;
+  border-radius:12px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  font-size:14px;
+  font-weight:600;
+  color:#64748B;
+  transition:background .22s ease, color .22s ease, box-shadow .22s ease;
+}
+.tab .n{
+  min-width:19px;
+  padding:1px 5px;
+  border-radius:999px;
+  background:#F1F4FA;
+  color:#7C8798;
+  font-size:11px;
+  font-weight:700;
+  font-variant-numeric:tabular-nums;
+  transition:background .22s, color .22s;
+}
+.tab:not(.active):hover{background:#F7F9FD;color:#334155}
+.tab.active{
+  background:linear-gradient(135deg,#2F5BFF 0%,#5B5BFF 100%);
+  color:#fff;
+  box-shadow:0 8px 18px -9px rgba(47,91,255,.85);
+}
+.tab.active .n{background:rgba(255,255,255,.22);color:#fff}
+
+/* 列表标题 */
+.list-head{
+  margin:18px 4px 10px;
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+}
+.list-head h2{font-size:15px;font-weight:700;letter-spacing:.2px}
+.list-head span{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* 记录卡片 */
+.list{display:flex;flex-direction:column;gap:12px}
+.record{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:20px;
+  padding:16px;
+  box-shadow:var(--shadow-card);
+  transition:transform .2s ease, box-shadow .2s ease;
+  animation:rise .42s cubic-bezier(.22,.8,.25,1) both;
+  animation-delay:calc(var(--i) * 55ms);
+}
+.record:hover{
+  transform:translateY(-1px);
+  box-shadow:0 1px 2px rgba(15,23,42,.04), 0 22px 40px -26px rgba(15,23,42,.5);
+}
+@keyframes rise{
+  from{opacity:0;transform:translateY(10px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.record-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+.plate{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  font-size:19px;
+  font-weight:800;
+  letter-spacing:.3px;
+  color:var(--ink);
+  font-variant-numeric:tabular-nums;
+}
+.plate .dot{
+  width:8px;height:8px;
+  border-radius:50%;
+  flex:none;
+}
+.dot.done{background:#10B981;box-shadow:0 0 0 4px rgba(16,185,129,.13)}
+.dot.repair{background:#F59E0B;box-shadow:0 0 0 4px rgba(245,158,11,.14)}
+.badge{
+  flex:none;
+  padding:5px 9px;
+  border-radius:8px;
+  font-size:12px;
+  font-weight:600;
+  letter-spacing:.2px;
+}
+.badge.done{background:var(--green-bg);color:var(--green)}
+.badge.repair{background:var(--amber-bg);color:var(--amber)}
+.meta{
+  margin-top:14px;
+  display:flex;
+  flex-direction:column;
+  gap:9px;
+}
+.meta-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  font-size:13.5px;
+  line-height:1.4;
+}
+.meta-row .k{color:var(--muted);flex:none}
+.meta-row .v{
+  color:var(--ink-2);
+  font-weight:500;
+  font-variant-numeric:tabular-nums;
+  text-align:right;
+}
+.record-foot{
+  margin-top:14px;
+  padding-top:13px;
+  border-top:1px dashed #E8ECF4;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
+.points{
+  display:inline-flex;
+  align-items:baseline;
+  gap:4px;
+  padding:5px 9px;
+  border-radius:8px;
+  font-size:12px;
+  font-weight:600;
+  color:#3B5BFF;
+  background:#EEF2FF;
+}
+.points b{font-weight:700;font-variant-numeric:tabular-nums}
+.points.repair{color:#B45309;background:#FFF4E5}
+.price{
+  font-size:19px;
+  font-weight:800;
+  letter-spacing:-.3px;
+  color:var(--money);
+  font-variant-numeric:tabular-nums;
+}
+.price .cny{font-size:13px;font-weight:700;margin-right:1px}
+
+/* 空状态 */
+.empty{
+  padding:52px 20px;
+  text-align:center;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:20px;
+}
+.empty-ic{
+  width:54px;height:54px;
+  margin:0 auto 14px;
+  border-radius:18px;
+  display:flex;align-items:center;justify-content:center;
+  color:#A6B2C6;
+  background:#F4F7FC;
+}
+.empty p{font-size:14.5px;font-weight:600;color:var(--ink-2)}
+.empty span{display:block;margin-top:5px;font-size:12.5px;color:var(--muted)}
+
+/* 分页 */
+.pager{
+  margin-top:16px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+.pg-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:2px;
+  height:38px;
+  padding:0 14px;
+  border-radius:12px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  color:var(--ink-2);
+  font-size:13px;
+  font-weight:600;
+  transition:background .18s, transform .18s;
+}
+.pg-btn:hover:not(:disabled){background:#F9FBFF}
+.pg-btn:active:not(:disabled){transform:scale(.97)}
+.pg-btn:disabled{background:#F7F9FC;color:#C3CAD6;cursor:default}
+.pg-info{
+  font-size:12px;
+  color:var(--muted);
+  text-align:center;
+  font-variant-numeric:tabular-nums;
+}
+.pg-info b{color:var(--ink-2);font-weight:600}
+
+/* 底部合计 */
+.totalbar{
+  position:sticky;
+  bottom:0;
+  z-index:25;
+  margin-top:auto;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  padding:13px 20px calc(13px + env(safe-area-inset-bottom));
+  background:rgba(255,255,255,.92);
+  border-top:1px solid #E8ECF4;
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+}
+.totalbar .t{font-size:16px;font-weight:700;letter-spacing:.2px}
+.totalbar .s{margin-top:2px;font-size:11.5px;color:#98A2B3}
+.totalbar .r{text-align:right;flex:none}
+.totalbar .v{
+  font-size:22px;
+  font-weight:800;
+  letter-spacing:-.6px;
+  color:var(--money);
+  font-variant-numeric:tabular-nums;
+}
+.totalbar .u{margin-top:1px;font-size:11.5px;color:#98A2B3}
+
+@media (max-width:374px){
+  .wallet-value{font-size:40px}
+  .tab{font-size:13px;gap:4px}
+  .record{padding:14px}
+  .plate{font-size:18px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;transition-duration:.001ms !important}
+}
+</style>
+</head>
+<body>
+<div class="phone">
+  <header class="appbar">
+    <button class="back" type="button" aria-label="返回">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <h1>保养记录</h1>
+    <div class="spacer" aria-hidden="true"></div>
+  </header>
+
+  <main>
+    <section class="wallet" aria-label="积分总览">
+      <div class="wallet-head">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg>
+        累计积分
+      </div>
+      <div class="wallet-value">118<span class="unit">分</span></div>
+      <div class="wallet-split">
+        <div class="wallet-chip">
+          <span class="k">可用积分</span>
+          <span class="v">−75</span>
+        </div>
+        <div class="wallet-chip">
+          <span class="k">已结算积分</span>
+          <span class="v">−100</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="search">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
+      <input id="searchInput" type="search" placeholder="搜索车牌 / 姓名" autocomplete="off" enterkeyhint="search" aria-label="搜索车牌或姓名">
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="筛选保养记录">
+      <button class="tab active" type="button" role="tab" aria-selected="true" data-filter="all">全部<span class="n" id="count-all">4</span></button>
+      <button class="tab" type="button" role="tab" aria-selected="false" data-filter="done">已完成<span class="n" id="count-done">2</span></button>
+      <button class="tab" type="button" role="tab" aria-selected="false" data-filter="repair">正在维修<span class="n" id="count-repair">2</span></button>
+    </div>
+
+    <div class="list-head">
+      <h2>保养明细</h2>
+      <span id="listCount">共 4 条</span>
+    </div>
+
+    <div class="list" id="list" aria-live="polite"></div>
+
+    <div class="pager">
+      <button class="pg-btn" id="prevBtn" type="button" aria-label="上一页">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        上一页
+      </button>
+      <div class="pg-info" id="pagerInfo">第 <b>1</b> / 1 页 · 共 4 条</div>
+      <button class="pg-btn" id="nextBtn" type="button" aria-label="下一页">
+        下一页
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+    </div>
+  </main>
+
+  <footer class="totalbar">
+    <div class="l">
+      <div class="t">合计</div>
+      <div class="s">按当前筛选条件统计</div>
+    </div>
+    <div class="r">
+      <div class="v" id="totalAmount">¥1,430.00</div>
+      <div class="u">消费金额</div>
+    </div>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var records = [
+    { plate: '粤A12345', status: 'done',   id: 'R0011', owner: '张三1',  date: '2026-11-17', points: 25, amount: 500 },
+    { plate: '粤B55667', status: 'done',   id: 'R015',  owner: '罗十七', date: '2026-05-23', points: 15, amount: 150 },
+    { plate: '粤C88990', status: 'repair', id: 'R021',  owner: '陈明',   date: '2026-12-02', points: 30, amount: 580 },
+    { plate: '粤D33521', status: 'repair', id: 'R029',  owner: '王五',   date: '2026-12-10', points: 20, amount: 200 }
+  ];
+
+  var PAGE_SIZE = 10;
+  var state = { q: '', filter: 'all', page: 1 };
+
+  var listEl = document.getElementById('list');
+  var listCountEl = document.getElementById('listCount');
+  var pagerInfoEl = document.getElementById('pagerInfo');
+  var totalEl = document.getElementById('totalAmount');
+  var prevBtn = document.getElementById('prevBtn');
+  var nextBtn = document.getElementById('nextBtn');
+  var searchInput = document.getElementById('searchInput');
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+
+  function money(n) {
+    return n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+
+  function statusText(s) {
+    return s === 'done' ? '已完成' : '正在维修';
+  }
+
+  function cardHTML(r, i) {
+    return '' +
+      '<article class="record" style="--i:' + i + '">' +
+        '<div class="record-head">' +
+          '<div class="plate"><span class="dot ' + r.status + '"></span>' + r.plate + '</div>' +
+          '<span class="badge ' + r.status + '">' + statusText(r.status) + '</span>' +
+        '</div>' +
+        '<div class="meta">' +
+          '<div class="meta-row"><span class="k">维修ID</span><span class="v">' + r.id + '</span></div>' +
+          '<div class="meta-row"><span class="k">车主</span><span class="v">' + r.owner + '</span></div>' +
+          '<div class="meta-row"><span class="k">保养日期</span><span class="v">' + r.date + '</span></div>' +
+        '</div>' +
+        '<div class="record-foot">' +
+          '<span class="points ' + r.status + '">积分 <b>+' + r.points + '</b></span>' +
+          '<span class="price"><span class="cny">¥</span>' + money(r.amount) + '</span>' +
+        '</div>' +
+      '</article>';
+  }
+
+  function render() {
+    var q = state.q.trim().toLowerCase();
+    var searched = records.filter(function (r) {
+      if (!q) return true;
+      return [r.plate, r.owner, r.id, statusText(r.status)].some(function (v) {
+        return String(v).toLowerCase().indexOf(q) !== -1;
+      });
+    });
+
+    document.getElementById('count-all').textContent = searched.length;
+    document.getElementById('count-done').textContent = searched.filter(function (r) { return r.status === 'done'; }).length;
+    document.getElementById('count-repair').textContent = searched.filter(function (r) { return r.status === 'repair'; }).length;
+
+    var filtered = state.filter === 'all'
+      ? searched
+      : searched.filter(function (r) { return r.status === state.filter; });
+
+    var pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+    if (state.page > pages) state.page = pages;
+    var start = (state.page - 1) * PAGE_SIZE;
+    var pageItems = filtered.slice(start, start + PAGE_SIZE);
+
+    listEl.innerHTML = pageItems.length
+      ? pageItems.map(cardHTML).join('')
+      : '<div class="empty">' +
+          '<div class="empty-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5L6.5 4h11L20 8.5V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M4 9h4l1.5 2h5L16 9h4"/></svg></div>' +
+          '<p>没有找到相关记录</p>' +
+          '<span>换个车牌、姓名或筛选条件试试</span>' +
+        '</div>';
+
+    listCountEl.textContent = '共 ' + filtered.length + ' 条';
+    pagerInfoEl.innerHTML = '第 <b>' + state.page + '</b> / ' + pages + ' 页 · 共 ' + filtered.length + ' 条';
+    prevBtn.disabled = state.page <= 1;
+    nextBtn.disabled = state.page >= pages;
+
+    var total = filtered.reduce(function (sum, r) { return sum + r.amount; }, 0);
+    totalEl.textContent = '¥' + money(total);
+  }
+
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      state.filter = tab.getAttribute('data-filter');
+      state.page = 1;
+      tabs.forEach(function (t) {
+        var on = t === tab;
+        t.classList.toggle('active', on);
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      render();
+    });
+  });
+
+  var timer = null;
+  searchInput.addEventListener('input', function (e) {
+    var value = e.target.value;
+    clearTimeout(timer);
+    timer = setTimeout(function () {
+      state.q = value;
+      state.page = 1;
+      render();
+    }, 80);
+  });
+
+  prevBtn.addEventListener('click', function () {
+    if (state.page > 1) { state.page -= 1; render(); }
+  });
+  nextBtn.addEventListener('click', function () {
+    state.page += 1;
+    render();
+  });
+
+  var backBtn = document.querySelector('.back');
+  backBtn.addEventListener('click', function () {
+    if (history.length > 1) history.back();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
